@@ -14,7 +14,7 @@
   <div class="search-row">
     <igx-input-group type="search" class="search-row__input">
       <igx-prefix>
-        @if (searchText.length == 0) {
+        @if (searchText.length === 0) {
           <igx-icon>search</igx-icon>
         }
         @if (searchText.length > 0) {
@@ -37,7 +37,7 @@
                     results
                   </span>
                 }
-                @if (grid.lastSearchInfo.matchInfoCache.length == 0) {
+                @if (grid.lastSearchInfo.matchInfoCache.length === 0) {
                   <span>
                     No results
                   </span>

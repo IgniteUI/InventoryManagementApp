@@ -1,4 +1,4 @@
-/* tslint:disable */
+
 export const DATA: any[] = [{
   ProductID: 1,
   ProductName: "Chai",
@@ -297,4 +297,4 @@ export const PRODUCTS: any[] = [
   {product:"WD 3TB Red 5400 rpm SATA III 3.5\" Internal NAS HDD",sku:"WEIDDTNW3",supplier:"WD",weight:"1.67 lb",pkgDims:"7.55 x 5.05 x 2.55\"",physOnHand:400,available:140,commited:260,dropship:false,archived:false},
   {product:"WD 2TB Desktop Everyday SATA III 3.5\" Internal HDD",sku:"WEIDDM2",supplier:"WD",weight:"1.25 lb",pkgDims:"7.55 x 5 x 2.5\"",physOnHand:822,available:801,commited:21,dropship:false,archived:false}
   ]
-/* tslint:enable */
+

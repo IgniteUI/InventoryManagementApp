@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Theme } from '../common/theme';
 import { Observable } from 'rxjs';
@@ -6,8 +6,8 @@ import { environment } from '../../environments/environment';
 
 @Injectable()
 export class ThemeService {
+    private http = inject(HttpClient);
 
-    constructor(private http: HttpClient) { }
 
     fontsApiUrl = 'https://www.googleapis.com/webfonts/v1/webfonts';
 

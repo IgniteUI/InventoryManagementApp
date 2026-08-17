@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { IgxIconService } from 'igniteui-angular/icon';
 import { finance } from '@igniteui/material-icons-extended';
@@ -15,8 +15,8 @@ import { UserNavigationComponent } from './user-navigation/user-navigation.compo
 })
 
 export class AppComponent implements OnInit {
-    constructor(private iconService: IgxIconService) {
-    }
+    private iconService = inject(IgxIconService);
+
 
     addIcons(): void {
         for (const icon of [...finance]) {

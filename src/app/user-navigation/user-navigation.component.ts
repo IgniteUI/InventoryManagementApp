@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
 import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } from 'igniteui-angular/drop-down';
 import { IgxOverlayOutletDirective } from 'igniteui-angular/core';
@@ -13,7 +13,7 @@ import {
     IgxRippleDirective,
     IgxToggleActionDirective
 } from 'igniteui-angular/directives';
-import { ITheme, IThemeStyleSelectedEventArgs } from '../common/interfaces';
+import { IThemeStyleSelectedEventArgs } from '../common/interfaces';
 import {
     MATERIAL_LIGHT,
     MATERIAL_DARK,
@@ -52,13 +52,17 @@ import { Router, NavigationEnd } from '@angular/router';
     ]
 })
 export class UserNavigationComponent implements OnInit {
+    private router = inject(Router);
+    private themeService = inject(ThemeService);
+    private cdr = inject(ChangeDetectorRef);
+
 
     @ViewChild('dropDown', { static: true }) public dropDown: IgxDropDownComponent;
     @Input()
     public theme: Theme;
     public title = "Products";
 
-    public themes: Array<any> = [
+    public themes: any[] = [
         {
             globalTheme: 'igx-theme',
             name: 'Material Light',
@@ -131,12 +135,12 @@ export class UserNavigationComponent implements OnInit {
     public themeChange = new EventEmitter<string>();
 
 
-    constructor(private router:  Router, private themeService: ThemeService, private cdr: ChangeDetectorRef) {
-        router.events.subscribe((event) => (event instanceof NavigationEnd) && this.handleRouteChange())
+    constructor() {
+        this.router.events.subscribe((event) => (event instanceof NavigationEnd) && this.handleRouteChange());
     }
 
     private handleRouteChange() {
-        let routerPath = this.router.url.substring(1);
+        const routerPath = this.router.url.substring(1);
         this.title = routerPath.charAt(0).toUpperCase() + routerPath.slice(1);
       };
 
@@ -221,7 +225,7 @@ export class UserNavigationComponent implements OnInit {
                     this.cdr.detectChanges();
 
                     //Set body's class attribute
-                    let bodyClasses = document.body.classList;
+                    const bodyClasses = document.body.classList;
                     bodyClasses.forEach(el => { if(el.startsWith('igx') && el.includes('theme')) {
                         bodyClasses.remove(el)}});
                     bodyClasses.add(this.theme.globalTheme);

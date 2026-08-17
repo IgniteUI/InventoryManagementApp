@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
     IgxNavDrawerItemDirective,
@@ -37,7 +37,7 @@ import { mainNavItems } from '../app.routes';
         IgxTooltipTargetDirective
     ]
 })
-export class MainNavigationComponent implements OnInit {
+export class MainNavigationComponent {
     public mainNavItems = mainNavItems;
 
     public drawerState = {
@@ -48,10 +48,4 @@ export class MainNavigationComponent implements OnInit {
 
     @ViewChild(IgxNavigationDrawerComponent, {static: true})
     public drawer: IgxNavigationDrawerComponent;
-
-    constructor() {
-    }
-
-    ngOnInit(): void {
-    }
 }
