@@ -38,7 +38,7 @@ import { MainNavigationComponent } from './main-navigation/main-navigation.compo
 import { UserNavigationComponent } from './user-navigation/user-navigation.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IgxToggleModule } from 'igniteui-angular';
+import { IgxToggleModule, IgxOverlayOutletDirective } from 'igniteui-angular';
 @NgModule({ declarations: [
         AppComponent,
         routingComponents,
@@ -52,6 +52,9 @@ import { IgxToggleModule } from 'igniteui-angular';
         IgxActionStripModule,
         CommonModule,
         IgxToggleModule,
+        // v21 tightened the NgModule re-export graph: IgxToggleModule no longer
+        // re-exports the overlay outlet, so #outlet="overlay-outlet" needs it directly.
+        IgxOverlayOutletDirective,
         FormsModule,
         IgxDropDownModule,
         IgxGridModule,
