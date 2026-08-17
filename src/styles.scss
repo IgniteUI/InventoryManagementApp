@@ -1,5 +1,11 @@
 @use 'minireset.css/minireset';
 @use 'layout-config' as *;
+// Specifies large size for all components to match the previous defaults
+// This may not be needed for your project. Please consult https://www.infragistics.com/products/ignite-ui-angular/angular/components/general/update-guide for more details.
+:root {
+    --ig-size: var(--ig-size-large);
+}
+
 
 /* autoprefixer grid: on 
 $schema: $light-indigo-schema;

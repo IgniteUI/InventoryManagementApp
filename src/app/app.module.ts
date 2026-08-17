@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { AppRoutingModule, routingComponents } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import {
     IgxActionStripModule,
     IgxGridModule,
@@ -39,17 +39,14 @@ import { UserNavigationComponent } from './user-navigation/user-navigation.compo
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IgxToggleModule } from 'igniteui-angular';
-@NgModule({
-  declarations: [
-    AppComponent,
-    routingComponents,
-    MainNavigationComponent,
-    UserNavigationComponent
-  ],
-    imports: [
-        BrowserModule,
+@NgModule({ declarations: [
+        AppComponent,
+        routingComponents,
+        MainNavigationComponent,
+        UserNavigationComponent
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
         HammerModule,
-        HttpClientModule,
         AppRoutingModule,
         BrowserAnimationsModule,
         IgxActionStripModule,
@@ -63,8 +60,8 @@ import { IgxToggleModule } from 'igniteui-angular';
         IgxInputGroupModule,
         IgxToastModule,
         IgxIconModule,
-            IgxBadgeModule,
-    IgxButtonGroupModule,
+        IgxBadgeModule,
+        IgxButtonGroupModule,
         IgxComboModule,
         IgxDividerModule,
         IgxNavigationDrawerModule,
@@ -87,10 +84,6 @@ import { IgxToggleModule } from 'igniteui-angular';
         IgxColumnSeriesModule,
         IgxCategoryChartModule,
         IgxScatterSeriesModule,
-        IgxLinearGaugeModule
-    ],
-  providers: [],
-  bootstrap: [AppComponent]
-})
+        IgxLinearGaugeModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {
 }

@@ -10,6 +10,12 @@ igx-divider {
     min-height: 1px;
 }
 
+// Replaces the removed `[displayDensity]="'cosy'"` binding on the grid.
+// cosy -> --ig-size-medium (see the 16.0.x -> 16.1.x update guide).
+igx-grid {
+    --ig-size: var(--ig-size-medium);
+}
+
 .filtering-buttons-row {
     display: flex;
     flex-wrap: wrap;
