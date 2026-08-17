@@ -35,7 +35,9 @@
     }
 
     ::ng-deep {
-        .igx-button--icon {
+        // igxButton="icon" became the igxIconButton directive in Ignite UI 17.1,
+        // which renders .igx-icon-button instead of .igx-button--icon.
+        .igx-icon-button {
             color: var(--ig-navdrawer-item-icon-color);
         }
     }

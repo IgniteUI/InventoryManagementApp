@@ -2,11 +2,13 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
+    // TypeScript 6 flipped the default of `strict` to true. This project has
+    // always compiled non-strict; pinning it keeps the migration behaviour
+    // preserving. Turning it on is a worthwhile follow-up (~39 diagnostics).
+    "strict": false,
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "importHelpers": true,

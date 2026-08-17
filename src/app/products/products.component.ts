@@ -1,12 +1,33 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { PRODUCTS } from './localData';
 import { Product } from './product';
 import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxSummaryResult, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { FormsModule } from '@angular/forms';
 import { IgxActionStripComponent } from 'igniteui-angular/action-strip';
 import { IgxDialogComponent } from 'igniteui-angular/dialog';
 import { IgxGridComponent } from 'igniteui-angular/grids/grid';
-import { GridSummaryPosition, IgxNumberSummaryOperand } from 'igniteui-angular/grids/core';
+import {
+    GridSummaryPosition,
+    IgxColumnComponent,
+    IgxGridEditingActionsComponent,
+    IgxGridPinningActionsComponent,
+    IgxNumberSummaryOperand
+} from 'igniteui-angular/grids/core';
 import { IgxToastComponent } from 'igniteui-angular/toast';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+import {
+    IgxInputDirective,
+    IgxInputGroupComponent,
+    IgxLabelDirective,
+    IgxPrefixDirective,
+    IgxSuffixDirective
+} from 'igniteui-angular/input-group';
+import {
+    IgxButtonDirective,
+    IgxDividerDirective,
+    IgxIconButtonDirective,
+    IgxRippleDirective
+} from 'igniteui-angular/directives';
 
 
 class NumberSummary {
@@ -35,7 +56,27 @@ class NumberSummary {
     selector: 'app-products',
     templateUrl: './products.component.html',
     styleUrls: ['./products.component.scss'],
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        FormsModule,
+        IgxGridComponent,
+        IgxColumnComponent,
+        IgxActionStripComponent,
+        IgxGridPinningActionsComponent,
+        IgxGridEditingActionsComponent,
+        IgxDialogComponent,
+        IgxToastComponent,
+        IgxIconComponent,
+        IgxInputGroupComponent,
+        IgxInputDirective,
+        IgxLabelDirective,
+        IgxPrefixDirective,
+        IgxSuffixDirective,
+        IgxButtonDirective,
+        IgxIconButtonDirective,
+        IgxDividerDirective,
+        IgxRippleDirective
+    ]
 })
 export class ProductsComponent implements OnInit {
     @ViewChild('grid', {read: IgxGridComponent, static: true}) public grid: IgxGridComponent;

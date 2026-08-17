@@ -6,7 +6,7 @@
       <span class="user-nav__profile-role">Admin</span>
     </div>
   </div>
-  <igx-icon igxButton="icon">
+  <igx-icon igxIconButton="flat">
     support
   </igx-icon>
   <button igxIconButton="flat">
@@ -41,7 +41,7 @@
         </div>
       </igx-drop-down-item>
     }
-    <div class="dropdown__loading" [ngStyle]="{'visibility': isLoading ? 'visible' : 'hidden' }">
+    <div class="dropdown__loading" [style.visibility]="isLoading ? 'visible' : 'hidden'">
       <igx-circular-bar class="itw-loader" [animate]="false" [indeterminate]="true" [textVisibility]="false">
       </igx-circular-bar>
     </div>

@@ -1,6 +1,18 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
-import { ISelectionEventArgs, IgxDropDownComponent } from 'igniteui-angular/drop-down';
+import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } from 'igniteui-angular/drop-down';
+import { IgxOverlayOutletDirective } from 'igniteui-angular/core';
+import { IgxNavbarComponent } from 'igniteui-angular/navbar';
+import { IgxAvatarComponent } from 'igniteui-angular/avatar';
+import { IgxBadgeComponent } from 'igniteui-angular/badge';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+import { IgxCircularProgressBarComponent } from 'igniteui-angular/progressbar';
+import {
+    IgxIconButtonDirective,
+    IgxLayoutDirective,
+    IgxRippleDirective,
+    IgxToggleActionDirective
+} from 'igniteui-angular/directives';
 import { ITheme, IThemeStyleSelectedEventArgs } from '../common/interfaces';
 import {
     MATERIAL_LIGHT,
@@ -23,7 +35,21 @@ import { Router, NavigationEnd } from '@angular/router';
     selector: 'app-user-navigation',
     templateUrl: './user-navigation.component.html',
     styleUrls: ['./user-navigation.component.scss'],
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        IgxNavbarComponent,
+        IgxAvatarComponent,
+        IgxBadgeComponent,
+        IgxIconComponent,
+        IgxDropDownComponent,
+        IgxDropDownItemComponent,
+        IgxCircularProgressBarComponent,
+        IgxOverlayOutletDirective,
+        IgxIconButtonDirective,
+        IgxLayoutDirective,
+        IgxRippleDirective,
+        IgxToggleActionDirective
+    ]
 })
 export class UserNavigationComponent implements OnInit {
 

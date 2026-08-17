@@ -1,10 +1,59 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+import { IgxButtonDirective, IgxDividerDirective } from 'igniteui-angular/directives';
+import { IgxButtonGroupComponent } from 'igniteui-angular/button-group';
+import {
+    IgxCarouselComponent,
+    IgxCarouselIndicatorDirective,
+    IgxSlideComponent
+} from 'igniteui-angular/carousel';
+import {
+    IgxCardComponent,
+    IgxCardHeaderComponent,
+    IgxCardHeaderSubtitleDirective,
+    IgxCardHeaderTitleDirective,
+    IgxCardMediaDirective
+} from 'igniteui-angular/card';
+import { IgxLinearProgressBarComponent } from 'igniteui-angular/progressbar';
+import {
+    IgxCategoryXAxisComponent,
+    IgxColumnSeriesComponent,
+    IgxDataChartComponent,
+    IgxItemLegendComponent,
+    IgxNumericXAxisComponent,
+    IgxNumericYAxisComponent,
+    IgxPieChartComponent,
+    IgxScatterSeriesComponent
+} from 'igniteui-angular-charts';
 
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        IgxIconComponent,
+        IgxDividerDirective,
+        IgxButtonDirective,
+        IgxButtonGroupComponent,
+        IgxCarouselComponent,
+        IgxSlideComponent,
+        IgxCarouselIndicatorDirective,
+        IgxCardComponent,
+        IgxCardMediaDirective,
+        IgxCardHeaderComponent,
+        IgxCardHeaderTitleDirective,
+        IgxCardHeaderSubtitleDirective,
+        IgxLinearProgressBarComponent,
+        IgxItemLegendComponent,
+        IgxPieChartComponent,
+        IgxDataChartComponent,
+        IgxCategoryXAxisComponent,
+        IgxNumericXAxisComponent,
+        IgxNumericYAxisComponent,
+        IgxColumnSeriesComponent,
+        IgxScatterSeriesComponent
+    ]
 })
 
 export class DashboardComponent {

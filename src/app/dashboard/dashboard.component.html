@@ -122,7 +122,7 @@
   <article class="section__col">
     <header class="section__header">
       <span class="section__header-title">Sales by channel</span>
-      <igx-buttongroup (onSelect)="selectOrdersByChannel($event)">
+      <igx-buttongroup (selected)="selectOrdersByChannel($event)">
         <button [selected]="true" igxButton>1D</button>
         <button igxButton>1W</button>
         <button igxButton>1M</button>
@@ -134,7 +134,7 @@
           <div class="progress-bar">
             <div class="progress-bar__label">{{lg.Channel}}</div>
             <div class="progress-bar__inner">
-              <igx-linear-bar [ngClass]="'color-' + lg.class" [value]="lg.Orders" [textVisibility]="false" type="default"></igx-linear-bar>
+              <igx-linear-bar [class]="'color-' + lg.class" [value]="lg.Orders" [textVisibility]="false" type="default"></igx-linear-bar>
               <span>{{lg.Orders}}%</span>
             </div>
           </div>
@@ -145,7 +145,7 @@
   <article class="section__col">
     <header class="section__header">
       <span class="section__header-title">Order status</span>
-      <igx-buttongroup (onSelect)="selectOrderStatus($event)">
+      <igx-buttongroup (selected)="selectOrderStatus($event)">
         <button [selected]="true" igxButton>1D</button>
         <button igxButton>1W</button>
         <button igxButton>1M</button>
