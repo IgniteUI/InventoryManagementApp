@@ -30,13 +30,13 @@
     @include e(text) {
         font-size: rem(12px);
         margin-right: rem(8px);
-        color: var(--igx-navdrawer-item-header-text-color);
+        color: var(--ig-navdrawer-item-header-text-color);
         cursor: pointer;
     }
 
     ::ng-deep {
         .igx-button--icon {
-            color: var(--igx-navdrawer-item-icon-color);
+            color: var(--ig-navdrawer-item-icon-color);
         }
     }
 }

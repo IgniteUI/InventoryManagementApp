@@ -144,8 +144,8 @@
     }
 
     @include b(carousel) {
-        border: rem(1px) solid var(--igx-card-outline-color);
-        border-radius: var(--igx-card-border-radius);
+        border: rem(1px) solid var(--ig-card-outline-color);
+        border-radius: var(--ig-card-border-radius);
         overflow: hidden;
 
         @include e(card-total-earned) {

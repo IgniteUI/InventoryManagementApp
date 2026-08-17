@@ -1,26 +1,12 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { PRODUCTS } from './localData';
 import { Product } from './product';
-import {
-    DefaultSortingStrategy,
-    FilteringExpressionsTree,
-    FilteringLogic,
-    IgxActionStripComponent,
-    IgxBooleanFilteringOperand,
-    IgxDialogComponent,
-    IgxGridComponent,
-    IgxGridTransaction,
-    IgxTransactionService,
-    Transaction,
-    IgxSummaryResult,
-    GridSummaryCalculationMode,
-    GridSummaryPosition,
-    IgxNumberFilteringOperand,
-    IgxNumberSummaryOperand,
-    IgxToastComponent,
-    ISortingExpression,
-    SortingDirection
-} from 'igniteui-angular';
+import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxSummaryResult, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { IgxActionStripComponent } from 'igniteui-angular/action-strip';
+import { IgxDialogComponent } from 'igniteui-angular/dialog';
+import { IgxGridComponent } from 'igniteui-angular/grids/grid';
+import { GridSummaryPosition, IgxNumberSummaryOperand } from 'igniteui-angular/grids/core';
+import { IgxToastComponent } from 'igniteui-angular/toast';
 
 
 class NumberSummary {
@@ -46,9 +32,6 @@ class NumberSummary {
 }
 
 @Component({
-    providers: [
-        { provide: IgxGridTransaction, useClass: IgxTransactionService }
-    ],
     selector: 'app-products',
     templateUrl: './products.component.html',
     styleUrls: ['./products.component.scss'],

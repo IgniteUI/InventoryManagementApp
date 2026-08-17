@@ -29,7 +29,7 @@ $custom-palette: palette($primary: #3f51b5,$secondary: #3f51b5,$surface: #fff,$e
 	// mixin emits above it (Sass is changing the ordering of bare declarations
 	// that follow nested rules to match CSS).
 	& {
-		--igx-background-500: #fff;
+		--ig-background-500: #fff;
 	}
 }
 

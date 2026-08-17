@@ -1,12 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import {
-    ConnectedPositioningStrategy,
-    HorizontalAlignment,
-    IgxDropDownComponent,
-    ISelectionEventArgs,
-    NoOpScrollStrategy,
-    VerticalAlignment
-} from 'igniteui-angular';
+import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
+import { ISelectionEventArgs, IgxDropDownComponent } from 'igniteui-angular/drop-down';
 import { ITheme, IThemeStyleSelectedEventArgs } from '../common/interfaces';
 import {
     MATERIAL_LIGHT,
