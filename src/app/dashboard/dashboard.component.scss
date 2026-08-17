@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use '../../layout-config' as *;
 
 :host {
@@ -41,7 +42,7 @@
 
 
         @include e(header, $m: small) {
-            margin-bottom: $section-space / 1.5;
+            margin-bottom: math.div($section-space, 1.5);
         }
 
         @include e(header-title) {
@@ -246,7 +247,7 @@
 
     @include b(card-stats-horizontal) {
         min-width: rem(220px);
-        padding: $grid-gap / 2;
+        padding: math.div($grid-gap, 2);
         margin-bottom: rem(16px);
         flex: 1;
 

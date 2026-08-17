@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use '../../layout-config' as *;
 
 :host {
@@ -20,11 +21,11 @@ igx-grid {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin-bottom: $grid-gap / 3;
+    margin-bottom: math.div($grid-gap, 3);
 
     > * {
         margin-right: rem(4px);
-        margin-bottom: $grid-gap / 4;
+        margin-bottom: math.div($grid-gap, 4);
     }
 }
 
@@ -33,11 +34,11 @@ igx-grid {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: $grid-gap / 2;
-    margin-top: $grid-gap / 1.5;
+    margin-bottom: math.div($grid-gap, 2);
+    margin-top: math.div($grid-gap, 1.5);
 
     > * {
-        margin-bottom: $grid-gap / 2;
+        margin-bottom: math.div($grid-gap, 2);
     }
 }
 
