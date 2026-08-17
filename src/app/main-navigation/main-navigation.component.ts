@@ -5,7 +5,8 @@ import { mainNavItems } from '../app-routing.module';
 @Component({
     selector: 'app-main-navigation',
     templateUrl: './main-navigation.component.html',
-    styleUrls: ['./main-navigation.component.scss']
+    styleUrls: ['./main-navigation.component.scss'],
+    standalone: false
 })
 export class MainNavigationComponent implements OnInit {
     public mainNavItems = mainNavItems;

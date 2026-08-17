@@ -46,11 +46,13 @@ class NumberSummary {
 }
 
 @Component({
-    providers: [/* Injection token 'IgxGridTransaction' has been deprecated. Please refer to the update guide for more details. */
-{provide: IgxGridTransaction, useClass: IgxTransactionService}],
+    providers: [
+        { provide: IgxGridTransaction, useClass: IgxTransactionService }
+    ],
     selector: 'app-products',
     templateUrl: './products.component.html',
-    styleUrls: ['./products.component.scss']
+    styleUrls: ['./products.component.scss'],
+    standalone: false
 })
 export class ProductsComponent implements OnInit {
     @ViewChild('grid', {read: IgxGridComponent, static: true}) public grid: IgxGridComponent;

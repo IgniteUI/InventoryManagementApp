@@ -28,7 +28,8 @@ import { Router, NavigationEnd } from '@angular/router';
     providers: [ThemeService],
     selector: 'app-user-navigation',
     templateUrl: './user-navigation.component.html',
-    styleUrls: ['./user-navigation.component.scss']
+    styleUrls: ['./user-navigation.component.scss'],
+    standalone: false
 })
 export class UserNavigationComponent implements OnInit {
 
