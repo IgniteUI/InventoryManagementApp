@@ -1,4 +1,4 @@
-@import '../../layout-config';
+@use '../../layout-config' as *;
 
 :host {
     ::ng-deep {

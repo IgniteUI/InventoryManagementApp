@@ -1,4 +1,4 @@
-@import '../../layout-config';
+@use '../../layout-config' as *;
 
 :host {
     max-width: $drawer-width;

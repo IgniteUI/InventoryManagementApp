@@ -1,7 +1,10 @@
 /* Line added via automated migrations. */
-@use "igniteui-angular/theming" as *;
+@use 'igniteui-angular/theming' as *;
 
-@import '~igniteui-angular/lib/core/styles/base/index';
+// Re-expose the theming library to every file that loads this one, so
+// `@use '../../layout-config' as *` is the single entry point for both the
+// app's layout variables and the Ignite UI theming functions/mixins.
+@forward 'igniteui-angular/theming';
 
 // Vars
 $gap: rem(32px);

@@ -1,5 +1,5 @@
-@import '~minireset.css/minireset';
-@import 'layout-config';
+@use 'minireset.css/minireset';
+@use 'layout-config' as *;
 
 /* autoprefixer grid: on 
 $schema: $light-indigo-schema;

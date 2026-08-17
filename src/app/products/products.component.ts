@@ -18,7 +18,6 @@ import {
     IgxNumberFilteringOperand,
     IgxNumberSummaryOperand,
     IgxToastComponent,
-    IgxToastPosition,
     ISortingExpression,
     SortingDirection
 } from 'igniteui-angular';
@@ -63,7 +62,6 @@ export class ProductsComponent implements OnInit {
     public data: any[];
     public product;
     public numSummary = NumberSummary;
-    public position = IgxToastPosition.Middle;
     title = 'grid';
     public selectionMode = 'multiple';
     public transactionsData: Transaction[] = [];
