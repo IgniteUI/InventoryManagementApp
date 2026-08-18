@@ -70,7 +70,6 @@ export class ProductsComponent implements OnInit {
     public searchText = '';
     public caseSensitive = false;
     public exactMatch = false;
-    public density = 'cosy';
     public expr: ISortingExpression[];
 
     @Input()
