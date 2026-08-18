@@ -81,21 +81,21 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "inventorymanagementapp:build"
+            "buildTarget": "inventorymanagementapp:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "inventorymanagementapp:build:production"
+              "buildTarget": "inventorymanagementapp:build:production"
             },
             "es5": {
-              "browserTarget": "inventorymanagementapp:build:es5"
+              "buildTarget": "inventorymanagementapp:build:es5"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "inventorymanagementapp:build"
+            "buildTarget": "inventorymanagementapp:build"
           }
         },
         "test": {
