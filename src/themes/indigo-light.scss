@@ -1,0 +1,18 @@
+@use 'bundle' as *;
+
+// Seed colors mirror the swatches declared in src/app/theming/themes.ts.
+@include ig-theme-bundle(
+    $palette: palette(
+        $primary: #3f51b5,
+        $secondary: #3f51b5,
+        $surface: #fff,
+        $gray: #060716,
+        $info: #9208bc,
+        $success: #689f38,
+        $warn: #ff9800,
+        $error: #cf1a2b
+    ),
+    $schema: $light-indigo-schema,
+    $font-family: ('Nunito Sans', sans-serif),
+    $type-scale: $indigo-type-scale
+);

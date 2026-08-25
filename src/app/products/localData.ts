@@ -1,4 +1,6 @@
 /* tslint:disable */
+import type { InventoryProduct } from './product';
+
 export const DATA: any[] = [{
   ProductID: 1,
   ProductName: "Chai",
@@ -242,7 +244,7 @@ export const DATA: any[] = [{
 }
 ];
 
-export const PRODUCTS: any[] = [
+export const PRODUCTS: InventoryProduct[] = [
   {product:"Apple Watch 5 Aluminum",sku:"APMWV72LLA",supplier:"Apple",weight:"0.86 lb",pkgDims:"44 x 38 x 10.74 mm",physOnHand:0,available:0,commited:0,dropship:false,archived:false},
   {product:"Apple 10.2\" iPad (Late 2019, 128GB, Wi-Fi + 4G LTE, Gray)",sku:"APIPWC128G10",supplier:"Apple",weight:"1.94 lb",pkgDims:"10 x 7 x 2\"",physOnHand:1200,available:1200,commited:0,dropship:true,archived:false},
   {product:"Apple 16\" MacBook Pro (Mid 2020, Silver)",sku:"APZ0Y3MVVM76",supplier:"Apple",weight:"8.385 lb",pkgDims:"Not Set",physOnHand:99,available:99,commited:0,dropship:false,archived:false},

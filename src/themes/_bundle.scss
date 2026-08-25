@@ -1,0 +1,44 @@
+////
+/// Shared entry point for the application's theme bundles.
+///
+/// Every sibling file in this folder is compiled into its own top-level CSS
+/// bundle (see the `styles` array in angular.json, where they are declared
+/// with `inject: false`). Exactly one bundle is applied at a time and the
+/// active one is swapped at runtime by `ThemeService`, so each bundle has to
+/// be self-contained: base styles, typography and the full component theme.
+///
+/// Palettes, type scales, schemas and tokens all come from `igniteui-theming`,
+/// the design-system engine, and are re-forwarded so a theme file needs this
+/// one import and nothing else.
+////
+
+@forward 'igniteui-theming';
+@forward 'igniteui-theming/sass/typography/presets';
+@forward 'igniteui-theming/sass/themes/schemas';
+
+@use 'igniteui-theming' as *;
+
+/// `core()`, `typography()` and `theme()` are the three members with no
+/// equivalent in igniteui-theming - they emit the `igx-*` component CSS and
+/// therefore ship with the Angular package. `typography()` in particular is a
+/// wrapper: it adds chart, gauge and per-design-system component text styles
+/// on top of the igniteui-theming mixin it delegates to, so calling the
+/// igniteui-theming one directly silently drops ~880 lines of chart typography.
+/// Kept namespaced so the boundary stays visible - everything unprefixed is
+/// igniteui-theming.
+@use 'igniteui-angular/theming' as angular;
+
+/// Emits a complete, self-contained Ignite UI for Angular theme.
+/// @param {Map} $palette - A palette produced by `palette()`.
+/// @param {Map} $schema - One of the built-in design system schemas.
+/// @param {String | List} $font-family - The typeface for the design system.
+/// @param {Map} $type-scale - The type scale matching the design system.
+@mixin ig-theme-bundle($palette, $schema, $font-family, $type-scale) {
+    @include angular.core();
+
+    // Has to run before `theme()`: some component themes (the grid toolbar
+    // among them) `@extend` the typography classes this emits.
+    @include angular.typography($font-family: $font-family, $type-scale: $type-scale);
+
+    @include angular.theme($palette: $palette, $schema: $schema);
+}

@@ -1,9 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+import { IgxButtonDirective, IgxDividerDirective } from 'igniteui-angular/directives';
+import { IButtonGroupEventArgs, IgxButtonGroupComponent } from 'igniteui-angular/button-group';
+import { IgxCarouselComponent, IgxCarouselIndicatorDirective, IgxSlideComponent } from 'igniteui-angular/carousel';
+import { IgxCardComponent, IgxCardHeaderComponent, IgxCardHeaderSubtitleDirective, IgxCardHeaderTitleDirective, IgxCardMediaDirective } from 'igniteui-angular/card';
+import { IgxLinearProgressBarComponent } from 'igniteui-angular/progressbar';
+import { NgClass } from '@angular/common';
+import { IgxItemLegendModule, IgxPieChartCoreModule, IgxDataChartCoreModule, IgxCategoryXAxisModule, IgxNumericYAxisModule, IgxNumericXAxisModule, IgxColumnSeriesModule, IgxScatterSeriesModule } from 'igniteui-angular-charts';
 
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [IgxIconComponent, IgxDividerDirective, IgxButtonGroupComponent, IgxButtonDirective, IgxCarouselComponent, IgxSlideComponent, IgxCardComponent, IgxCardMediaDirective, IgxCardHeaderComponent, IgxCardHeaderTitleDirective, IgxCardHeaderSubtitleDirective, IgxCarouselIndicatorDirective, IgxItemLegendModule, IgxPieChartCoreModule, IgxLinearProgressBarComponent, NgClass, IgxDataChartCoreModule, IgxCategoryXAxisModule, IgxNumericYAxisModule, IgxNumericXAxisModule, IgxColumnSeriesModule, IgxScatterSeriesModule]
 })
 
 export class DashboardComponent {
@@ -109,7 +119,7 @@ export class DashboardComponent {
         { Year: 'Oct 4', approved: 490, canceled: 85 }
     ];
 
-    public selectOrdersByChannel(event): void {
+    public selectOrdersByChannel(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D
@@ -135,7 +145,7 @@ export class DashboardComponent {
         }
     }
 
-    public selectOrderStatus(event): void {
+    public selectOrderStatus(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D

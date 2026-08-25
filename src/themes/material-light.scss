@@ -1,0 +1,18 @@
+@use 'bundle' as *;
+
+// Seed colors mirror the swatches declared in src/app/theming/themes.ts.
+@include ig-theme-bundle(
+    $palette: palette(
+        $primary: #09f,
+        $secondary: #e41c77,
+        $surface: #fff,
+        $gray: #000,
+        $info: #1377d5,
+        $success: #4eb862,
+        $warn: #fbb13c,
+        $error: #ff134a
+    ),
+    $schema: $light-material-schema,
+    $font-family: ('Titillium Web', sans-serif),
+    $type-scale: $material-type-scale
+);

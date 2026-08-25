@@ -1,49 +1,51 @@
-<igx-navbar class="user-nav" [title]="title" [isActionButtonVisible]="true">
-    <div class="user-nav__profile" igxLayout igxLayoutDir="row" igxLayoutItemAlign="center">
-        <igx-avatar size="small" shape="circle"  src="https://picsum.photos/id/1005/200/300"></igx-avatar>
-        <div class="user-nav__profile-text" >
-            <strong class="user-nav__profile-name">User name</strong>
-            <span class="user-nav__profile-role">Admin</span>
-        </div>
+<igx-navbar class="user-nav" [title]="title()" [isActionButtonVisible]="true">
+  <div class="user-nav__profile" igxLayout igxLayoutDir="row" igxLayoutItemAlign="center">
+    <igx-avatar size="small" shape="circle"  src="https://picsum.photos/id/1005/200/300"></igx-avatar>
+    <div class="user-nav__profile-text" >
+      <strong class="user-nav__profile-name">User name</strong>
+      <span class="user-nav__profile-role">Admin</span>
     </div>
-    <igx-icon igxButton="icon">
-        support
+  </div>
+  <button igxIconButton="flat" aria-label="Support">
+    <igx-icon>support</igx-icon>
+  </button>
+  <button igxIconButton="flat" aria-label="Notifications">
+    <igx-icon class="user-nav__notification">
+      <igx-badge type="success" class="user-nav__badge"></igx-badge>
+      notifications
     </igx-icon>
-    <button igxIconButton="flat">
-        <igx-icon class="user-nav__notification">
-            <igx-badge type="success" class="user-nav__badge"></igx-badge>
-            notifications
-        </igx-icon>
-    </button>
+  </button>
 
-    <button igxIconButton="flat">
-        <igx-icon
-            igxRipple [igxToggleAction]="dropDown"
-            [igxToggleOutlet]="outlet"
-            [overlaySettings]="overlaySettings">
-            palette
-        </igx-icon>
-    </button>
-    <!--<igniteui-theming-widget themeUrl="https://igniteuithemingwidget-staging.infragistics.com/api/taas"></igniteui-theming-widget>-->
-    <igx-drop-down class="dropdown" #dropDown (closing)='onDropDownClosing($event)' (selectionChanging)="onThemeSelectionHandler($event)" [width]="'200px'" >
-        <igx-drop-down-item *ngFor="let theme of themes" [value]="theme.globalTheme">
-            <div class="dropdown__item">
-                <div class="dropdown__colors">
-                    <span class="dropdown__color dropdown__color--primary"
-                          [style.background]='getCurrentPrimaryColor(theme.globalTheme)'>
-                    </span>
-                    <span class="dropdown__color dropdown__color--secondary"
-                          [style.background]='getCurrentSecondaryColor(theme.globalTheme)'>
-                    </span>
-                </div>
-                <span class="dropdown__label">{{theme.name}}</span>
-            </div>
-        </igx-drop-down-item>
-        <div class="dropdown__loading" [ngStyle]="{'visibility': isLoading ? 'visible' : 'hidden' }">
-            <igx-circular-bar class="itw-loader" [animate]="false" [indeterminate]="true" [textVisibility]="false">
-            </igx-circular-bar>
+  <button
+    igxIconButton="flat"
+    igxRipple
+    [igxToggleAction]="dropDown"
+    [overlaySettings]="overlaySettings"
+    aria-label="Choose theme">
+    <igx-icon>
+      palette
+    </igx-icon>
+  </button>
+  <igx-drop-down class="dropdown" #dropDown (closing)='onDropDownClosing($event)' (selectionChanging)="onThemeSelectionHandler($event)" [width]="'200px'" >
+    @for (theme of themes; track theme.id) {
+      <igx-drop-down-item [value]="theme.id" [selected]="theme.id === currentTheme()">
+        <div class="dropdown__item">
+          <div class="dropdown__colors">
+            <span class="dropdown__color dropdown__color--primary"
+              [style.background]="theme.primary">
+            </span>
+            <span class="dropdown__color dropdown__color--secondary"
+              [style.background]="theme.secondary">
+            </span>
+          </div>
+          <span class="dropdown__label">{{theme.name}}</span>
         </div>
-    </igx-drop-down>
-    <div class="itw-overlayOutlet" igxOverlayOutlet #outlet="overlay-outlet"></div>
+      </igx-drop-down-item>
+    }
+    <div class="dropdown__loading" [style.visibility]="isLoading() ? 'visible' : 'hidden'">
+      <igx-circular-bar class="itw-loader" [animate]="false" [indeterminate]="true" [textVisibility]="false">
+      </igx-circular-bar>
+    </div>
+  </igx-drop-down>
 
 </igx-navbar>

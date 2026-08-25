@@ -15,26 +15,68 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "docs",
+            "outputPath": {
+              "base": "docs",
+              "browser": ""
+            },
             "index": "src/index.html",
-            "main": "src/main.ts",
-            "polyfills": "src/polyfills.ts",
+            "polyfills": [
+              "src/polyfills.ts"
+            ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
               "src/assets"
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "src/themes/material-light.scss",
+                "bundleName": "theme-material-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/material-dark.scss",
+                "bundleName": "theme-material-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/fluent-light.scss",
+                "bundleName": "theme-fluent-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/fluent-dark.scss",
+                "bundleName": "theme-fluent-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/bootstrap-light.scss",
+                "bundleName": "theme-bootstrap-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/bootstrap-dark.scss",
+                "bundleName": "theme-bootstrap-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/indigo-light.scss",
+                "bundleName": "theme-indigo-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/indigo-dark.scss",
+                "bundleName": "theme-indigo-dark",
+                "inject": false
+              }
             ],
             "scripts": [
               "./node_modules/hammerjs/hammer.min.js"
             ],
-            "vendorChunk": true,
             "extractLicenses": false,
-            "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
             "namedChunks": true,
@@ -42,7 +84,8 @@
               "includePaths": [
                 "node_modules"
               ]
-            }
+            },
+            "browser": "src/main.ts"
           },
           "configurations": {
             "es5": {
@@ -60,8 +103,6 @@
               "sourceMap": false,
               "namedChunks": false,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -106,7 +147,8 @@
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/themes/indigo-light.scss"
             ],
             "scripts": [
               "./node_modules/hammerjs/hammer.min.js"
@@ -139,5 +181,31 @@
   },
   "cli": {
     "analytics": false
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

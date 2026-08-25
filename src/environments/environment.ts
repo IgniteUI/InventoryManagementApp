@@ -3,9 +3,7 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false,
-  fontsApi: 'AIzaSyDYvQ_6cv7sz7XahBYeMNKCPnavtUqgHNs',
-  themeStylesheetEndpoint: 'http://localhost:59296/api/taas'
+  production: false
 };
 
 /*

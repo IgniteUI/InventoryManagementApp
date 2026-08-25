@@ -1,31 +1,21 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { PRODUCTS } from './localData';
-import { Product } from './product';
-import {
-    DefaultSortingStrategy,
-    FilteringExpressionsTree,
-    FilteringLogic,
-    IgxActionStripComponent,
-    IgxBooleanFilteringOperand,
-    IgxDialogComponent,
-    IgxGridComponent,
-    IgxGridTransaction,
-    IgxTransactionService,
-    Transaction,
-    IgxSummaryResult,
-    GridSummaryCalculationMode,
-    GridSummaryPosition,
-    IgxNumberFilteringOperand,
-    IgxNumberSummaryOperand,
-    IgxToastComponent,
-    IgxToastPosition,
-    ISortingExpression,
-    SortingDirection
-} from 'igniteui-angular';
+import { InventoryProduct, Product } from './product';
+import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxSummaryResult, IgxTransactionService, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { IgxActionStripComponent } from 'igniteui-angular/action-strip';
+import { IgxDialogComponent } from 'igniteui-angular/dialog';
+import { IgxGridComponent } from 'igniteui-angular/grids/grid';
+import { GridSelectionMode, GridSummaryPosition, IgxColumnComponent, IgxGridEditingActionsComponent, IgxGridPinningActionsComponent, IgxGridTransaction, IgxNumberSummaryOperand } from 'igniteui-angular/grids/core';
+import { IgxToastComponent } from 'igniteui-angular/toast';
+import { IgxButtonDirective, IgxDividerDirective, IgxIconButtonDirective } from 'igniteui-angular/directives';
+import { IgxInputDirective, IgxInputGroupComponent, IgxLabelDirective, IgxPrefixDirective, IgxSuffixDirective } from 'igniteui-angular/input-group';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+
+import { FormsModule } from '@angular/forms';
 
 
 class NumberSummary {
-    public operate(data: any[]): IgxSummaryResult[] {
+    public operate(data: number[]): IgxSummaryResult[] {
         const result = [];
         result.push({
             key: 'min',
@@ -47,25 +37,27 @@ class NumberSummary {
 }
 
 @Component({
-    providers: [/* Injection token 'IgxGridTransaction' has been deprecated. Please refer to the update guide for more details. */
-{provide: IgxGridTransaction, useClass: IgxTransactionService}],
+    providers: [
+        { provide: IgxGridTransaction, useClass: IgxTransactionService }
+    ],
     selector: 'app-products',
     templateUrl: './products.component.html',
-    styleUrls: ['./products.component.scss']
+    styleUrls: ['./products.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IgxButtonDirective, IgxDividerDirective, IgxInputGroupComponent, IgxPrefixDirective, IgxIconComponent, FormsModule, IgxInputDirective, IgxSuffixDirective, IgxGridComponent, IgxColumnComponent, IgxActionStripComponent, IgxGridPinningActionsComponent, IgxGridEditingActionsComponent, IgxToastComponent, IgxDialogComponent, IgxLabelDirective, IgxIconButtonDirective]
 })
 export class ProductsComponent implements OnInit {
-    @ViewChild('grid', {read: IgxGridComponent, static: true}) public grid: IgxGridComponent;
-    @ViewChild('actionstrip') actionStrip: IgxActionStripComponent;
+    @ViewChild('grid', {read: IgxGridComponent, static: true}) public grid!: IgxGridComponent;
+    @ViewChild('actionstrip') actionStrip!: IgxActionStripComponent;
     @ViewChild('dialogAdd', {read: IgxDialogComponent, static: true})
-    public dialog: IgxDialogComponent;
+    public dialog!: IgxDialogComponent;
     @ViewChild('toast', {read: IgxToastComponent, static: false})
-    public toast: IgxToastComponent;
-    public data: any[];
-    public product;
+    public toast!: IgxToastComponent;
+    public data: InventoryProduct[];
+    public product = new Product();
     public numSummary = NumberSummary;
-    public position = IgxToastPosition.Middle;
     title = 'grid';
-    public selectionMode = 'multiple';
+    public selectionMode: GridSelectionMode = GridSelectionMode.multiple;
     public transactionsData: Transaction[] = [];
     public searchText = '';
     public caseSensitive = false;
@@ -73,7 +65,7 @@ export class ProductsComponent implements OnInit {
     public expr: ISortingExpression[];
 
     @Input()
-    public sku: string;
+    public sku = '';
 
     constructor() {
         this.data = PRODUCTS;
@@ -85,26 +77,27 @@ export class ProductsComponent implements OnInit {
 
     ngOnInit(): void {
         this.transactionsData = this.grid.transactions.getAggregatedChanges(true);
-        this.grid.transactions.onStateUpdate.subscribe(() => {
+        this.grid.transactions.onStateUpdate?.subscribe(() => {
             this.transactionsData = this.grid.transactions.getAggregatedChanges(true);
         });
-        this.product = new Product();
         this.grid.summaryCalculationMode = GridSummaryCalculationMode.rootAndChildLevels;
         this.grid.summaryPosition = GridSummaryPosition.top;
         this.grid.showSummaryOnCollapse = true;
     }
 
-    onMouseOver(event, grid, actionStrip): void {
-        if (event.target.nodeName.toLowerCase() === 'igx-grid-cell') {
-            const rowIndex = parseInt(event.target.attributes['data-rowindex'].value, 10);
+    onMouseOver(event: MouseEvent, grid: IgxGridComponent, actionStrip: IgxActionStripComponent): void {
+        const target = event.target;
+        if (target instanceof HTMLElement && target.nodeName.toLowerCase() === 'igx-grid-cell') {
+            const rowIndex = Number.parseInt(target.dataset['rowindex'] ?? '', 10);
             const row = grid.getRowByIndex(rowIndex);
             actionStrip.show(row);
         }
     }
 
-    onMouseLeave(actionstrip, event?): void {
-        if (!event || event.relatedTarget.nodeName.toLowerCase() !== 'igx-drop-down-item') {
-            actionstrip.hide();
+    onMouseLeave(actionStrip: IgxActionStripComponent, event?: MouseEvent): void {
+        const relatedTarget = event?.relatedTarget;
+        if (!(relatedTarget instanceof HTMLElement) || relatedTarget.nodeName.toLowerCase() !== 'igx-drop-down-item') {
+            actionStrip.hide();
         }
     }
 
@@ -113,7 +106,7 @@ export class ProductsComponent implements OnInit {
         this.grid.clearSearch();
     }
 
-    public searchKeyDown(ev): void {
+    public searchKeyDown(ev: KeyboardEvent): void {
         if (ev.key === 'Enter' || ev.key === 'ArrowDown' || ev.key === 'ArrowRight') {
             ev.preventDefault();
             this.grid.findNext(this.searchText, this.caseSensitive, this.exactMatch);
@@ -160,16 +153,20 @@ export class ProductsComponent implements OnInit {
     }
 
     public addProduct(): void {
-        const sku = this.product.SKU;
-        this.grid.addRow(this.product);
+        const product = this.product.toRecord();
+        const sku = product.sku;
+        this.grid.addRow(product);
         this.grid.cdr.detectChanges();
         this.cancel();
         this.grid.cdr.detectChanges();
-        let row;
         requestAnimationFrame(() => {
-            const index = this.grid.filteredSortedData ? this.grid.filteredSortedData.map(rec => rec.SKU).indexOf(sku) :
-                (row = this.grid.getRowByKey(sku) ? row.index : undefined);
-            this.grid.navigateTo(index, -1);
+            const row = this.grid.getRowByKey(sku);
+            const index = this.grid.filteredSortedData
+                ? this.grid.filteredSortedData.findIndex((record: InventoryProduct) => record.sku === sku)
+                : row?.index;
+            if (index !== undefined && index >= 0) {
+                this.grid.navigateTo(index, -1);
+            }
         });
     }
 

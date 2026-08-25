@@ -1,4 +1,5 @@
-@import '../../layout-config';
+@use 'sass:math';
+@use '../../layout-config' as *;
 
 :host {
     display: flex;
@@ -14,11 +15,11 @@ igx-divider {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin-bottom: $grid-gap / 3;
+    margin-bottom: math.div($grid-gap, 3);
 
     > * {
         margin-right: rem(4px);
-        margin-bottom: $grid-gap / 4;
+        margin-bottom: math.div($grid-gap, 4);
     }
 }
 
@@ -27,11 +28,11 @@ igx-divider {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: $grid-gap / 2;
-    margin-top: $grid-gap / 1.5;
+    margin-bottom: math.div($grid-gap, 2);
+    margin-top: math.div($grid-gap, 1.5);
 
     > * {
-        margin-bottom: $grid-gap / 2;
+        margin-bottom: math.div($grid-gap, 2);
     }
 }
 
@@ -85,7 +86,20 @@ igx-divider {
 
 
 ::ng-deep {
+    .igx-dialog__window {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 32px);
+    }
+
+    .igx-dialog__window-content {
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .igx-dialog__window-title,
     .igx-dialog__window-actions {
+        flex-shrink: 0;
         padding: $form-gap !important;
     }
 }

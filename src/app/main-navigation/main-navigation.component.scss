@@ -1,4 +1,4 @@
-@import '../../layout-config';
+@use '../../layout-config' as *;
 
 :host {
     max-width: $drawer-width;
@@ -30,13 +30,13 @@
     @include e(text) {
         font-size: rem(12px);
         margin-right: rem(8px);
-        color: var(--igx-navdrawer-item-header-text-color);
+        color: inherit;
         cursor: pointer;
     }
 
     ::ng-deep {
         .igx-button--icon {
-            color: var(--igx-navdrawer-item-icon-color);
+            color: inherit;
         }
     }
 }

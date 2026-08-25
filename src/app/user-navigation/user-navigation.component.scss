@@ -1,4 +1,4 @@
-@import '../../layout-config';
+@use '../../layout-config' as *;
 
 :host {
     ::ng-deep {
@@ -66,7 +66,7 @@
 
         @include e(color) {
             position: absolute;
-            border: 1px solid var(--igx-drop-down-background-color);
+            border: 1px solid var(--ig-surface-500);
             border-radius: 50%;
         }
 

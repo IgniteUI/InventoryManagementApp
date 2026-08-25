@@ -13,6 +13,41 @@
   <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans" rel="stylesheet">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
+
+  <!--
+    Resolves the theme and requests its bundle before the first paint, so the
+    app never flashes the wrong theme on load. ThemeService takes over from
+    here and reads the applied theme back off the `data-theme` attribute.
+    Bundle names come from the `styles` array in angular.json; the storage key
+    is THEME_STORAGE_KEY in src/app/theming/themes.ts.
+  -->
+  <script>
+    (function () {
+      var VALID = /^(material|fluent|bootstrap|indigo)-(light|dark)$/;
+      var theme = 'indigo-light';
+
+      try {
+        var stored = localStorage.getItem('ig-theme');
+
+        if (stored && VALID.test(stored)) {
+          theme = stored;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'indigo-dark';
+        }
+      } catch (e) {
+        // Storage can be unavailable (private mode, blocked cookies).
+      }
+
+      document.documentElement.dataset.theme = theme;
+
+      var link = document.createElement('link');
+
+      link.id = 'ig-theme';
+      link.rel = 'stylesheet';
+      link.href = 'theme-' + theme + '.css';
+      document.head.appendChild(link);
+    })();
+  </script>
 </head>
 <body class="ig-typography ig-scrollbar">
   <app-root></app-root>

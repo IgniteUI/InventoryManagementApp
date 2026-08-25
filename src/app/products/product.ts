@@ -1,4 +1,18 @@
-export class Product {
+export interface InventoryProduct {
+    product: string;
+    sku: string;
+    supplier: string;
+    weight: string;
+    pkgDims: string;
+    physOnHand: number;
+    available: number;
+    commited: number;
+    dropship: boolean;
+    archived: boolean;
+    kits?: boolean;
+}
+
+export class Product implements InventoryProduct {
 
     get Product(): string {
         return this.product;
@@ -80,16 +94,16 @@ export class Product {
         this.archived = val;
     }
 
-    private product: string;
-    private sku: string;
-    private supplier: string;
-    private weight: string;
-    private pkgDims: string;
-    private physOnHand: number;
-    private available: number;
-    private commited: number;
-    private dropship: boolean;
-    private archived: boolean;
+    public product: string;
+    public sku: string;
+    public supplier: string;
+    public weight: string;
+    public pkgDims: string;
+    public physOnHand: number;
+    public available: number;
+    public commited: number;
+    public dropship: boolean;
+    public archived: boolean;
 
     constructor() {
         this.product = '';
@@ -102,5 +116,20 @@ export class Product {
         this.commited = 0;
         this.dropship = false;
         this.archived = false;
+    }
+
+    public toRecord(): InventoryProduct {
+        return {
+            product: this.product,
+            sku: this.sku,
+            supplier: this.supplier,
+            weight: this.weight,
+            pkgDims: this.pkgDims,
+            physOnHand: this.physOnHand,
+            available: this.available,
+            commited: this.commited,
+            dropship: this.dropship,
+            archived: this.archived
+        };
     }
 }
