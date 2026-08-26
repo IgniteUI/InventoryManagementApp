@@ -4,7 +4,7 @@ import {
 import {
   _typeof
 } from "./chunk-7YWLATDR.js";
-import "./chunk-62OZIUAF.js";
+import "./chunk-FDMHZOCR.js";
 
 // node_modules/@babel/runtime/helpers/esm/arrayWithHoles.js
 function _arrayWithHoles(r) {
@@ -11666,14 +11666,14 @@ function le() {
   }, t2.allowFsRead = void 0, t2.loadImageFile = t2.loadFile;
 })(E.API), (function(e) {
   function r() {
-    return (i.html2canvas ? Promise.resolve(i.html2canvas) : import("./html2canvas-AFPT6HFO.js")).catch(function(t2) {
+    return (i.html2canvas ? Promise.resolve(i.html2canvas) : import("./html2canvas-LH25TPSH.js")).catch(function(t2) {
       return Promise.reject(new Error("Could not load html2canvas: " + t2));
     }).then(function(t2) {
       return t2.default ? t2.default : t2;
     });
   }
   function n() {
-    return (i.DOMPurify ? Promise.resolve(i.DOMPurify) : import("./purify.es-L6CX6EMO.js")).catch(function(t2) {
+    return (i.DOMPurify ? Promise.resolve(i.DOMPurify) : import("./purify.es-HQPAALJ6.js")).catch(function(t2) {
       return Promise.reject(new Error("Could not load dompurify: " + t2));
     }).then(function(t2) {
       return t2.default ? t2.default : t2;
@@ -12375,7 +12375,7 @@ function le() {
   var h2 = l2.getContext("2d");
   h2.fillStyle = "#fff", h2.fillRect(0, 0, l2.width, l2.height);
   var f2 = { ignoreMouse: true, ignoreAnimation: true, ignoreDimensions: true }, d2 = this;
-  return (i.canvg ? Promise.resolve(i.canvg) : import("./index.es-M55C5CYM.js")).catch(function(t3) {
+  return (i.canvg ? Promise.resolve(i.canvg) : import("./index.es-6H355ZXA.js")).catch(function(t3) {
     return Promise.reject(new Error("Could not load canvg: " + t3));
   }).then(function(t3) {
     return t3.default ? t3.default : t3;
@@ -13121,4 +13121,4 @@ export {
   E as jsPDF
 };
 //# debugId=906da1c6-b84c-5375-a632-ef723524aa58
-//# sourceMappingURL=jspdf.es.min-R2PHBOYS.js.map
+//# sourceMappingURL=jspdf.es.min-BL5MZTVC.js.map

@@ -1,6 +1,6 @@
 import {
   __commonJS
-} from "./chunk-62OZIUAF.js";
+} from "./chunk-FDMHZOCR.js";
 
 // node_modules/html2canvas/dist/html2canvas.js
 var require_html2canvas = __commonJS({
@@ -7807,4 +7807,4 @@ var require_html2canvas = __commonJS({
 });
 export default require_html2canvas();
 //# debugId=9ef79b8a-6e93-5497-9b4f-4a377fce0483
-//# sourceMappingURL=html2canvas-AFPT6HFO.js.map
+//# sourceMappingURL=html2canvas-LH25TPSH.js.map

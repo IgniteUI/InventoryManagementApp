@@ -1,7 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { IgxIconComponent } from 'igniteui-angular/icon';
 import { IgxButtonDirective, IgxDividerComponent } from 'igniteui-angular/directives';
-import { IgxButtonGroupComponent } from 'igniteui-angular/button-group';
+import { IButtonGroupEventArgs, IgxButtonGroupComponent } from 'igniteui-angular/button-group';
 import {
     IgxCarouselComponent,
     IgxCarouselIndicatorDirective,
@@ -30,7 +30,6 @@ import {
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         IgxIconComponent,
         IgxDividerComponent,
@@ -159,7 +158,7 @@ export class DashboardComponent {
         { Year: 'Oct 4', approved: 490, canceled: 85 }
     ];
 
-    public selectOrdersByChannel(event): void {
+    public selectOrdersByChannel(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D
@@ -185,7 +184,7 @@ export class DashboardComponent {
         }
     }
 
-    public selectOrderStatus(event): void {
+    public selectOrderStatus(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D

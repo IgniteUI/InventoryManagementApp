@@ -1,12 +1,15 @@
-import { ErrorHandler, Injector, NgZone, Injectable } from '@angular/core';
+import { ErrorHandler, Injectable, Injector, NgZone, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Injectable()
 export class GlobalErrorHandlerService implements ErrorHandler {
+  // The Router is pulled from the Injector lazily rather than injected here:
+  // an ErrorHandler is constructed before the router is ready, so asking for it
+  // up front is a circular dependency.
+  private readonly injector = inject(Injector);
+  private readonly zone = inject(NgZone);
 
-  constructor(private injector: Injector, private zone: NgZone) { }
-
-  handleError(error) {
+  handleError(error: unknown): void {
     // handle and/or log error, for example:
     console.error(error);
 
@@ -16,7 +19,7 @@ export class GlobalErrorHandlerService implements ErrorHandler {
       this.zone.run(() => {
         router
           .navigate(['error'])
-          .catch((err) => console.error(err));
+          .catch((err: unknown) => console.error(err));
       });
     }
   }

@@ -1,5 +1,36 @@
 
-export const DATA: any[] = [{
+/** A row of the Northwind-style reference set below. */
+export interface OrderRecord {
+    ProductID: number;
+    ProductName: string;
+    SupplierID: number;
+    CategoryID: number;
+    QuantityPerUnit?: string;
+    UnitPrice: number;
+    UnitsInStock: number;
+    UnitsOnOrder: number;
+    ReorderLevel: number;
+    Discontinued: boolean;
+    OrderDate: Date;
+}
+
+/** A row of the inventory the products grid is bound to. */
+export interface ProductRecord {
+    product: string;
+    sku: string;
+    supplier: string;
+    weight: string;
+    pkgDims: string;
+    physOnHand: number;
+    available: number;
+    commited: number;
+    dropship: boolean;
+    archived: boolean;
+    /** Only present on bundled products. */
+    kits?: boolean;
+}
+
+export const DATA: OrderRecord[] = [{
   ProductID: 1,
   ProductName: "Chai",
   SupplierID: 1,
@@ -242,7 +273,7 @@ export const DATA: any[] = [{
 }
 ];
 
-export const PRODUCTS: any[] = [
+export const PRODUCTS: ProductRecord[] = [
   {product:"Apple Watch 5 Aluminum",sku:"APMWV72LLA",supplier:"Apple",weight:"0.86 lb",pkgDims:"44 x 38 x 10.74 mm",physOnHand:0,available:0,commited:0,dropship:false,archived:false},
   {product:"Apple 10.2\" iPad (Late 2019, 128GB, Wi-Fi + 4G LTE, Gray)",sku:"APIPWC128G10",supplier:"Apple",weight:"1.94 lb",pkgDims:"10 x 7 x 2\"",physOnHand:1200,available:1200,commited:0,dropship:true,archived:false},
   {product:"Apple 16\" MacBook Pro (Mid 2020, Silver)",sku:"APZ0Y3MVVM76",supplier:"Apple",weight:"8.385 lb",pkgDims:"Not Set",physOnHand:99,available:99,commited:0,dropship:false,archived:false},

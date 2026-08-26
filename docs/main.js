@@ -3,12 +3,10 @@ import {
   zip
 } from "./chunk-J2ONXJRV.js";
 import {
-  __async,
   __objRest,
   __spreadProps,
-  __spreadValues,
-  __yieldStar
-} from "./chunk-62OZIUAF.js";
+  __spreadValues
+} from "./chunk-FDMHZOCR.js";
 
 // node_modules/@angular/core/fesm2022/_effect-chunk.mjs
 /**
@@ -550,7 +548,7 @@ var formatter = {
     if (!isSignal(sig)) return false;
     try {
       sig();
-    } catch (e18) {
+    } catch {
       return false;
     }
     return !config2?.ngSkipFormatting;
@@ -5182,7 +5180,7 @@ function scheduleCallbackWithRafRace(callback) {
       if (timeoutId !== void 0) {
         clearTimeout(timeoutId);
       }
-    } catch (e18) {
+    } catch {
     }
   }
   timeoutId = setTimeout(() => {
@@ -7678,14 +7676,14 @@ function* walkLViewDescendants(lView) {
   const tView = lView[TVIEW];
   let child = tView.firstChild;
   while (child) {
-    yield* __yieldStar(walkTNodeDescendants(child, lView));
+    yield* walkTNodeDescendants(child, lView);
     child = child.next;
   }
 }
 function* walkTNodeDescendants(tNode, lView) {
   yield [tNode, lView];
   for (const [childTNode, childLView] of walkLViewChildren(tNode, lView)) {
-    yield* __yieldStar(walkTNodeDescendants(childTNode, childLView));
+    yield* walkTNodeDescendants(childTNode, childLView);
   }
 }
 function* walkLViewDirectives(lView) {
@@ -8470,7 +8468,7 @@ function getPolicy$1() {
           createScript: (s5) => s5,
           createScriptURL: (s5) => s5
         });
-      } catch (e18) {
+      } catch {
       }
     }
   }
@@ -8493,7 +8491,7 @@ function getPolicy() {
           createScript: (s5) => s5,
           createScriptURL: (s5) => s5
         });
-      } catch (e18) {
+      } catch {
       }
     }
   }
@@ -8589,7 +8587,7 @@ var DOMParserHelper = class {
       }
       body.firstChild?.remove();
       return body;
-    } catch (e18) {
+    } catch {
       return null;
     }
   }
@@ -8610,7 +8608,7 @@ var InertDocumentHelper = class {
 function isDOMParserAvailable() {
   try {
     return !!new window.DOMParser().parseFromString(trustedHTMLFromString(""), "text/html");
-  } catch (e18) {
+  } catch {
     return false;
   }
 }
@@ -10033,7 +10031,7 @@ function maybeQueueEnterAnimation(parentLView, parent, tNode, injector) {
 function runLeaveAnimationsWithCallback(lView, tNode, injector, callback) {
   try {
     injector.get(INJECTOR$1);
-  } catch (e18) {
+  } catch {
     return callback(false);
   }
   const animations = lView?.[ANIMATIONS];
@@ -11115,7 +11113,7 @@ function handleUncaughtError(lView, error2) {
   let errorHandler2;
   try {
     errorHandler2 = injector.get(INTERNAL_APPLICATION_ERROR_HANDLER, null);
-  } catch (e18) {
+  } catch {
     errorHandler2 = null;
   }
   errorHandler2?.(error2);
@@ -11875,7 +11873,7 @@ var ViewRef = class {
     if (ngDevMode) {
       try {
         this.exhaustive ??= this._lView[INJECTOR].get(UseExhaustiveCheckNoChanges, USE_EXHAUSTIVE_CHECK_NO_CHANGES_DEFAULT);
-      } catch (e18) {
+      } catch {
         this.exhaustive = USE_EXHAUSTIVE_CHECK_NO_CHANGES_DEFAULT;
       }
       checkNoChangesInternal(this._lView, this.exhaustive);
@@ -14954,52 +14952,50 @@ var ApplicationInitStatus = class _ApplicationInitStatus {
 })();
 var componentResourceResolutionQueue = /* @__PURE__ */ new Map();
 var componentDefPendingResolution = /* @__PURE__ */ new Set();
-function resolveComponentResources(resourceResolver) {
-  return __async(this, null, function* () {
-    const currentQueue = componentResourceResolutionQueue;
-    componentResourceResolutionQueue = /* @__PURE__ */ new Map();
-    const urlCache = /* @__PURE__ */ new Map();
-    function cachedResourceResolve(url) {
-      const promiseCached = urlCache.get(url);
-      if (promiseCached) {
-        return promiseCached;
-      }
-      const promise = resourceResolver(url).then((response) => unwrapResponse(url, response));
-      urlCache.set(url, promise);
-      return promise;
+async function resolveComponentResources(resourceResolver) {
+  const currentQueue = componentResourceResolutionQueue;
+  componentResourceResolutionQueue = /* @__PURE__ */ new Map();
+  const urlCache = /* @__PURE__ */ new Map();
+  function cachedResourceResolve(url) {
+    const promiseCached = urlCache.get(url);
+    if (promiseCached) {
+      return promiseCached;
     }
-    const resolutionPromises = Array.from(currentQueue).map((_0) => __async(null, [_0], function* ([type, component]) {
-      if (component.styleUrl && component.styleUrls?.length) {
-        throw new Error("@Component cannot define both `styleUrl` and `styleUrls`. Use `styleUrl` if the component has one stylesheet, or `styleUrls` if it has multiple");
-      }
-      const componentTasks = [];
-      if (component.templateUrl) {
-        componentTasks.push(cachedResourceResolve(component.templateUrl).then((template) => {
-          component.template = template;
-        }));
-      }
-      const styles = typeof component.styles === "string" ? [component.styles] : component.styles ?? [];
-      component.styles = styles;
-      let {
-        styleUrl,
-        styleUrls
-      } = component;
-      if (styleUrl) {
-        styleUrls = [styleUrl];
-        component.styleUrl = void 0;
-      }
-      if (styleUrls?.length) {
-        const allFetched = Promise.all(styleUrls.map((url) => cachedResourceResolve(url))).then((fetchedStyles) => {
-          styles.push(...fetchedStyles);
-          component.styleUrls = void 0;
-        });
-        componentTasks.push(allFetched);
-      }
-      yield Promise.all(componentTasks);
-      componentDefPendingResolution.delete(type);
-    }));
-    yield Promise.all(resolutionPromises);
+    const promise = resourceResolver(url).then((response) => unwrapResponse(url, response));
+    urlCache.set(url, promise);
+    return promise;
+  }
+  const resolutionPromises = Array.from(currentQueue).map(async ([type, component]) => {
+    if (component.styleUrl && component.styleUrls?.length) {
+      throw new Error("@Component cannot define both `styleUrl` and `styleUrls`. Use `styleUrl` if the component has one stylesheet, or `styleUrls` if it has multiple");
+    }
+    const componentTasks = [];
+    if (component.templateUrl) {
+      componentTasks.push(cachedResourceResolve(component.templateUrl).then((template) => {
+        component.template = template;
+      }));
+    }
+    const styles = typeof component.styles === "string" ? [component.styles] : component.styles ?? [];
+    component.styles = styles;
+    let {
+      styleUrl,
+      styleUrls
+    } = component;
+    if (styleUrl) {
+      styleUrls = [styleUrl];
+      component.styleUrl = void 0;
+    }
+    if (styleUrls?.length) {
+      const allFetched = Promise.all(styleUrls.map((url) => cachedResourceResolve(url))).then((fetchedStyles) => {
+        styles.push(...fetchedStyles);
+        component.styleUrls = void 0;
+      });
+      componentTasks.push(allFetched);
+    }
+    await Promise.all(componentTasks);
+    componentDefPendingResolution.delete(type);
   });
+  await Promise.all(resolutionPromises);
 }
 function maybeQueueResolutionOfComponentResources(type, metadata) {
   if (componentNeedsResolution(metadata)) {
@@ -15013,16 +15009,14 @@ function componentNeedsResolution(component) {
 function isComponentResourceResolutionQueueEmpty() {
   return componentResourceResolutionQueue.size === 0;
 }
-function unwrapResponse(url, response) {
-  return __async(this, null, function* () {
-    if (typeof response === "string") {
-      return response;
-    }
-    if (response.status !== void 0 && response.status !== 200) {
-      throw new RuntimeError(918, ngDevMode && `Could not load resource: ${url}. Response status: ${response.status}`);
-    }
-    return response.text();
-  });
+async function unwrapResponse(url, response) {
+  if (typeof response === "string") {
+    return response;
+  }
+  if (response.status !== void 0 && response.status !== 200) {
+    throw new RuntimeError(918, ngDevMode && `Could not load resource: ${url}. Response status: ${response.status}`);
+  }
+  return response.text();
 }
 var modules = /* @__PURE__ */ new Map();
 var checkForDuplicateNgModules = true;
@@ -17784,67 +17778,61 @@ function triggerDeferBlock(triggerType, lView, tNode) {
       }
   }
 }
-function triggerHydrationFromBlockName(injector, blockName, replayQueuedEventsFn) {
-  return __async(this, null, function* () {
-    const dehydratedBlockRegistry = injector.get(DEHYDRATED_BLOCK_REGISTRY);
-    const blocksBeingHydrated = dehydratedBlockRegistry.hydrating;
-    if (blocksBeingHydrated.has(blockName)) {
-      return;
-    }
-    const {
-      parentBlockPromise,
-      hydrationQueue
-    } = getParentBlockHydrationQueue(blockName, injector);
-    if (hydrationQueue.length === 0) return;
-    if (parentBlockPromise !== null) {
-      hydrationQueue.shift();
-    }
-    populateHydratingStateForQueue(dehydratedBlockRegistry, hydrationQueue);
-    if (parentBlockPromise !== null) {
-      yield parentBlockPromise;
-    }
-    const topmostParentBlock = hydrationQueue[0];
-    if (dehydratedBlockRegistry.has(topmostParentBlock)) {
-      yield triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn);
-    } else {
-      dehydratedBlockRegistry.awaitParentBlock(topmostParentBlock, () => __async(null, null, function* () {
-        return yield triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn);
-      }));
-    }
-  });
+async function triggerHydrationFromBlockName(injector, blockName, replayQueuedEventsFn) {
+  const dehydratedBlockRegistry = injector.get(DEHYDRATED_BLOCK_REGISTRY);
+  const blocksBeingHydrated = dehydratedBlockRegistry.hydrating;
+  if (blocksBeingHydrated.has(blockName)) {
+    return;
+  }
+  const {
+    parentBlockPromise,
+    hydrationQueue
+  } = getParentBlockHydrationQueue(blockName, injector);
+  if (hydrationQueue.length === 0) return;
+  if (parentBlockPromise !== null) {
+    hydrationQueue.shift();
+  }
+  populateHydratingStateForQueue(dehydratedBlockRegistry, hydrationQueue);
+  if (parentBlockPromise !== null) {
+    await parentBlockPromise;
+  }
+  const topmostParentBlock = hydrationQueue[0];
+  if (dehydratedBlockRegistry.has(topmostParentBlock)) {
+    await triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn);
+  } else {
+    dehydratedBlockRegistry.awaitParentBlock(topmostParentBlock, async () => await triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn));
+  }
 }
-function triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn) {
-  return __async(this, null, function* () {
-    const dehydratedBlockRegistry = injector.get(DEHYDRATED_BLOCK_REGISTRY);
-    const blocksBeingHydrated = dehydratedBlockRegistry.hydrating;
-    const pendingTasks = injector.get(PendingTasksInternal);
-    const taskId = pendingTasks.add();
-    for (let blockQueueIdx = 0; blockQueueIdx < hydrationQueue.length; blockQueueIdx++) {
-      const dehydratedBlockId = hydrationQueue[blockQueueIdx];
-      const dehydratedDeferBlock = dehydratedBlockRegistry.get(dehydratedBlockId);
-      if (dehydratedDeferBlock != null) {
-        yield triggerResourceLoadingForHydration(dehydratedDeferBlock);
-        yield nextRender(injector);
-        if (deferBlockHasErrored(dehydratedDeferBlock)) {
-          removeDehydratedViewList(dehydratedDeferBlock);
-          cleanupRemainingHydrationQueue(hydrationQueue.slice(blockQueueIdx), dehydratedBlockRegistry);
-          break;
-        }
-        blocksBeingHydrated.get(dehydratedBlockId).resolve();
-      } else {
-        cleanupParentContainer(blockQueueIdx, hydrationQueue, dehydratedBlockRegistry);
+async function triggerHydrationForBlockQueue(injector, hydrationQueue, replayQueuedEventsFn) {
+  const dehydratedBlockRegistry = injector.get(DEHYDRATED_BLOCK_REGISTRY);
+  const blocksBeingHydrated = dehydratedBlockRegistry.hydrating;
+  const pendingTasks = injector.get(PendingTasksInternal);
+  const taskId = pendingTasks.add();
+  for (let blockQueueIdx = 0; blockQueueIdx < hydrationQueue.length; blockQueueIdx++) {
+    const dehydratedBlockId = hydrationQueue[blockQueueIdx];
+    const dehydratedDeferBlock = dehydratedBlockRegistry.get(dehydratedBlockId);
+    if (dehydratedDeferBlock != null) {
+      await triggerResourceLoadingForHydration(dehydratedDeferBlock);
+      await nextRender(injector);
+      if (deferBlockHasErrored(dehydratedDeferBlock)) {
+        removeDehydratedViewList(dehydratedDeferBlock);
         cleanupRemainingHydrationQueue(hydrationQueue.slice(blockQueueIdx), dehydratedBlockRegistry);
         break;
       }
+      blocksBeingHydrated.get(dehydratedBlockId).resolve();
+    } else {
+      cleanupParentContainer(blockQueueIdx, hydrationQueue, dehydratedBlockRegistry);
+      cleanupRemainingHydrationQueue(hydrationQueue.slice(blockQueueIdx), dehydratedBlockRegistry);
+      break;
     }
-    const lastBlockName = hydrationQueue[hydrationQueue.length - 1];
-    yield blocksBeingHydrated.get(lastBlockName)?.promise;
-    pendingTasks.remove(taskId);
-    if (replayQueuedEventsFn) {
-      replayQueuedEventsFn(hydrationQueue);
-    }
-    cleanupHydratedDeferBlocks(dehydratedBlockRegistry.get(lastBlockName), hydrationQueue, dehydratedBlockRegistry, injector.get(ApplicationRef));
-  });
+  }
+  const lastBlockName = hydrationQueue[hydrationQueue.length - 1];
+  await blocksBeingHydrated.get(lastBlockName)?.promise;
+  pendingTasks.remove(taskId);
+  if (replayQueuedEventsFn) {
+    replayQueuedEventsFn(hydrationQueue);
+  }
+  cleanupHydratedDeferBlocks(dehydratedBlockRegistry.get(lastBlockName), hydrationQueue, dehydratedBlockRegistry, injector.get(ApplicationRef));
 }
 function deferBlockHasErrored(deferBlock) {
   return getLDeferBlockDetails(deferBlock.lView, deferBlock.tNode)[DEFER_BLOCK_STATE] === DeferBlockState.Error;
@@ -17873,17 +17861,15 @@ function nextRender(injector) {
     injector
   }));
 }
-function triggerResourceLoadingForHydration(dehydratedBlock) {
-  return __async(this, null, function* () {
-    const {
-      tNode,
-      lView
-    } = dehydratedBlock;
-    const lDetails = getLDeferBlockDetails(lView, tNode);
-    return new Promise((resolve) => {
-      onDeferBlockCompletion(lDetails, resolve);
-      triggerDeferBlock(2, lView, tNode);
-    });
+async function triggerResourceLoadingForHydration(dehydratedBlock) {
+  const {
+    tNode,
+    lView
+  } = dehydratedBlock;
+  const lDetails = getLDeferBlockDetails(lView, tNode);
+  return new Promise((resolve) => {
+    onDeferBlockCompletion(lDetails, resolve);
+    triggerDeferBlock(2, lView, tNode);
   });
 }
 function onDeferBlockCompletion(lDetails, callback) {
@@ -21119,7 +21105,7 @@ function warnInvalidStylePropValue(prop, value) {
 function stringifyInvalidStylePropValue(value) {
   try {
     return stringify(value);
-  } catch (e18) {
+  } catch {
     return "[unstringifiable value]";
   }
 }
@@ -23814,82 +23800,80 @@ var ResourceImpl = class extends BaseWritableResource {
       stream: void 0
     });
   }
-  loadEffect() {
-    return __async(this, null, function* () {
-      const extRequest = this.extRequest();
-      const {
-        status: currentStatus,
-        previousStatus
-      } = untracked2(this.state);
-      if (extRequest.request === void 0) {
-        return;
-      } else if (currentStatus !== "loading") {
-        return;
-      }
-      this.abortInProgressLoad();
-      let resolvePendingTask = this.resolvePendingTask = this.pendingTasks.add();
-      const {
-        signal: abortSignal
-      } = this.pendingController = new AbortController();
-      try {
-        const stream = untracked2(() => {
-          return this.loaderFn({
-            params: extRequest.request,
-            abortSignal,
-            previous: {
-              status: previousStatus
-            }
-          });
+  async loadEffect() {
+    const extRequest = this.extRequest();
+    const {
+      status: currentStatus,
+      previousStatus
+    } = untracked2(this.state);
+    if (extRequest.request === void 0) {
+      return;
+    } else if (currentStatus !== "loading") {
+      return;
+    }
+    this.abortInProgressLoad();
+    let resolvePendingTask = this.resolvePendingTask = this.pendingTasks.add();
+    const {
+      signal: abortSignal
+    } = this.pendingController = new AbortController();
+    try {
+      const stream = untracked2(() => {
+        return this.loaderFn({
+          params: extRequest.request,
+          abortSignal,
+          previous: {
+            status: previousStatus
+          }
         });
-        const shouldDiscard = () => abortSignal.aborted || untracked2(this.extRequest) !== extRequest;
-        if (isSignal2(stream)) {
-          if (shouldDiscard()) {
-            return;
-          }
-          this.state.set({
-            extRequest,
-            status: "resolved",
-            previousStatus: "resolved",
-            stream
-          });
-          const result = untracked2(stream);
-          if (false) {
-            saveToTransferState(result, this.transferCacheKey, this.transferState);
-          }
-        } else {
-          const resolvedStream = yield stream;
-          if (shouldDiscard()) {
-            return;
-          }
-          this.state.set({
-            extRequest,
-            status: "resolved",
-            previousStatus: "resolved",
-            stream: resolvedStream
-          });
-          const result = resolvedStream ? untracked2(resolvedStream) : void 0;
-          if (false) {
-            saveToTransferState(result, this.transferCacheKey, this.transferState);
-          }
-        }
-      } catch (err) {
-        rethrowFatalErrors(err);
-        if (abortSignal.aborted || untracked2(this.extRequest) !== extRequest) {
+      });
+      const shouldDiscard = () => abortSignal.aborted || untracked2(this.extRequest) !== extRequest;
+      if (isSignal2(stream)) {
+        if (shouldDiscard()) {
           return;
         }
         this.state.set({
           extRequest,
           status: "resolved",
-          previousStatus: "error",
-          stream: signal({
-            error: encapsulateResourceError(err)
-          }, ngDevMode ? createDebugNameObject(this.debugName, "stream") : void 0)
+          previousStatus: "resolved",
+          stream
         });
-      } finally {
-        resolvePendingTask?.();
-        resolvePendingTask = void 0;
+        const result = untracked2(stream);
+        if (false) {
+          saveToTransferState(result, this.transferCacheKey, this.transferState);
+        }
+      } else {
+        const resolvedStream = await stream;
+        if (shouldDiscard()) {
+          return;
+        }
+        this.state.set({
+          extRequest,
+          status: "resolved",
+          previousStatus: "resolved",
+          stream: resolvedStream
+        });
+        const result = resolvedStream ? untracked2(resolvedStream) : void 0;
+        if (false) {
+          saveToTransferState(result, this.transferCacheKey, this.transferState);
+        }
       }
-    });
+    } catch (err) {
+      rethrowFatalErrors(err);
+      if (abortSignal.aborted || untracked2(this.extRequest) !== extRequest) {
+        return;
+      }
+      this.state.set({
+        extRequest,
+        status: "resolved",
+        previousStatus: "error",
+        stream: signal({
+          error: encapsulateResourceError(err)
+        }, ngDevMode ? createDebugNameObject(this.debugName, "stream") : void 0)
+      });
+    } finally {
+      resolvePendingTask?.();
+      resolvePendingTask = void 0;
+    }
   }
   abortInProgressLoad() {
     untracked2(() => this.pendingController?.abort());
@@ -25007,70 +24991,6 @@ var NgZoneChangeDetectionScheduler = class _NgZoneChangeDetectionScheduler {
 var PROVIDED_NG_ZONE = new InjectionToken(typeof ngDevMode === "undefined" || ngDevMode ? "provideZoneChangeDetection token" : "", {
   factory: () => false
 });
-function internalProvideZoneChangeDetection({
-  ngZoneFactory,
-  scheduleInRootZone
-}) {
-  ngZoneFactory ??= () => new NgZone(__spreadProps(__spreadValues({}, getNgZoneOptions()), {
-    scheduleInRootZone
-  }));
-  return [{
-    provide: ZONELESS_ENABLED,
-    useValue: false
-  }, {
-    provide: NgZone,
-    useFactory: ngZoneFactory
-  }, {
-    provide: ENVIRONMENT_INITIALIZER,
-    multi: true,
-    useFactory: () => {
-      const ngZoneChangeDetectionScheduler = inject2(NgZoneChangeDetectionScheduler, {
-        optional: true
-      });
-      if ((typeof ngDevMode === "undefined" || ngDevMode) && ngZoneChangeDetectionScheduler === null) {
-        throw new RuntimeError(402, `A required Injectable was not found in the dependency injection tree. If you are bootstrapping an NgModule, make sure that the \`BrowserModule\` is imported.`);
-      }
-      return () => ngZoneChangeDetectionScheduler.initialize();
-    }
-  }, {
-    provide: ENVIRONMENT_INITIALIZER,
-    multi: true,
-    useFactory: () => {
-      const service = inject2(ZoneStablePendingTask);
-      return () => {
-        service.initialize();
-      };
-    }
-  }, {
-    provide: SCHEDULE_IN_ROOT_ZONE,
-    useValue: scheduleInRootZone ?? SCHEDULE_IN_ROOT_ZONE_DEFAULT
-  }];
-}
-function provideZoneChangeDetection(options) {
-  const scheduleInRootZone = options?.scheduleInRootZone;
-  const zoneProviders = internalProvideZoneChangeDetection({
-    ngZoneFactory: () => {
-      const ngZoneOptions = getNgZoneOptions(options);
-      ngZoneOptions.scheduleInRootZone = scheduleInRootZone;
-      if (ngZoneOptions.shouldCoalesceEventChangeDetection) {
-        performanceMarkFeature("NgZone_CoalesceEvent");
-      }
-      return new NgZone(ngZoneOptions);
-    },
-    scheduleInRootZone
-  });
-  return makeEnvironmentProviders([{
-    provide: PROVIDED_NG_ZONE,
-    useValue: true
-  }, zoneProviders]);
-}
-function getNgZoneOptions(options) {
-  return {
-    enableLongStackTrace: typeof ngDevMode === "undefined" ? false : !!ngDevMode,
-    shouldCoalesceEventChangeDetection: options?.eventCoalescing ?? false,
-    shouldCoalesceRunChangeDetection: options?.runCoalescing ?? false
-  };
-}
 var ZoneStablePendingTask = class _ZoneStablePendingTask {
   subscription = new Subscription();
   initialized = false;
@@ -25535,13 +25455,13 @@ Returns:
     type: "object",
     properties: {}
   },
-  execute: () => __async(null, null, function* () {
+  execute: async () => {
     const roots = Array.from(document.querySelectorAll("[ng-version]"));
     if (roots.length === 0) {
       throw new Error("Could not find Angular root element ([ng-version]) on the page.");
     }
     return discoverDiGraph(roots);
-  })
+  }
 };
 function discoverDiGraph(roots) {
   const rootLViews = roots.map((root2) => {
@@ -25689,9 +25609,9 @@ Example: An edge with \`{consumer: 2, producer: 0}\` means that \`nodes[2]\` (e.
     },
     required: ["target"]
   },
-  execute: (_0) => __async(null, [_0], function* ({
+  execute: async ({
     target
-  }) {
+  }) => {
     if (!(target instanceof HTMLElement)) {
       throw new Error('Invalid input: "target" must be an HTMLElement.');
     }
@@ -25713,7 +25633,7 @@ Example: An edge with \`{consumer: 2, producer: 0}\` means that \`nodes[2]\` (e.
       }),
       edges: graph.edges
     };
-  })
+  }
 };
 function registerAiTools() {
   if (typeof window === "undefined" || !window.addEventListener) return () => {
@@ -28095,7 +28015,7 @@ var NgForOf = class _NgForOf {
         if (typeof ngDevMode === "undefined" || ngDevMode) {
           try {
             this._differ = this._differs.find(value).create(this.ngForTrackBy);
-          } catch (e18) {
+          } catch {
             let errorMessage = `Cannot find a differ supporting object '${value}' of type '${getTypeName(value)}'. NgFor only supports binding to Iterables, such as Arrays.`;
             if (typeof value === "object") {
               errorMessage += " Did you mean to use the keyvalue pipe?";
@@ -29356,7 +29276,7 @@ function parseCookieValue(cookieStr, name) {
     let value = cookieValue;
     try {
       value = decodeURIComponent(cookieValue);
-    } catch (e18) {
+    } catch {
     }
     if (value.length > 1 && value[0] === '"' && value[value.length - 1] === '"') {
       value = value.slice(1, -1);
@@ -29522,7 +29442,7 @@ var BrowserViewportScroller = class {
   setHistoryScrollRestoration(scrollRestoration) {
     try {
       this.window.history.scrollRestoration = scrollRestoration;
-    } catch (e18) {
+    } catch {
       console.warn(formatRuntimeError(2400, ngDevMode && "Failed to set `window.history.scrollRestoration`. This may occur when:\n\u2022 The script is running inside a sandboxed iframe\n\u2022 The window is partially navigated or inactive\n\u2022 The script is executed in an untrusted or special context (e.g., test runners, browser extensions, or content previews)\nScroll position may not be preserved across navigation."));
     }
   }
@@ -29576,7 +29496,7 @@ function isValidPath(path) {
   try {
     const url = new URL(path);
     return true;
-  } catch (e18) {
+  } catch {
     return false;
   }
 }
@@ -30657,18 +30577,16 @@ function assertNoLoaderParamsWithoutLoader(dir, imageLoader) {
     console.warn(formatRuntimeError(2963, `${imgDirectiveDetails(dir.ngSrc)} the \`loaderParams\` attribute is present but no image loader is configured (i.e. the default one is being used), which means that the loaderParams data will not be consumed and will not affect the URL. To fix this, provide a custom loader or remove the \`loaderParams\` attribute from the image.`));
   }
 }
-function assetPriorityCountBelowThreshold(appRef) {
-  return __async(this, null, function* () {
-    if (IMGS_WITH_PRIORITY_ATTR_COUNT === 0) {
-      IMGS_WITH_PRIORITY_ATTR_COUNT++;
-      yield appRef.whenStable();
-      if (IMGS_WITH_PRIORITY_ATTR_COUNT > PRIORITY_COUNT_THRESHOLD) {
-        console.warn(formatRuntimeError(2966, `NgOptimizedImage: The "priority" attribute is set to true more than ${PRIORITY_COUNT_THRESHOLD} times (${IMGS_WITH_PRIORITY_ATTR_COUNT} times). Marking too many images as "high" priority can hurt your application's LCP (https://web.dev/lcp). "Priority" should only be set on the image expected to be the page's LCP element.`));
-      }
-    } else {
-      IMGS_WITH_PRIORITY_ATTR_COUNT++;
+async function assetPriorityCountBelowThreshold(appRef) {
+  if (IMGS_WITH_PRIORITY_ATTR_COUNT === 0) {
+    IMGS_WITH_PRIORITY_ATTR_COUNT++;
+    await appRef.whenStable();
+    if (IMGS_WITH_PRIORITY_ATTR_COUNT > PRIORITY_COUNT_THRESHOLD) {
+      console.warn(formatRuntimeError(2966, `NgOptimizedImage: The "priority" attribute is set to true more than ${PRIORITY_COUNT_THRESHOLD} times (${IMGS_WITH_PRIORITY_ATTR_COUNT} times). Marking too many images as "high" priority can hurt your application's LCP (https://web.dev/lcp). "Priority" should only be set on the image expected to be the page's LCP element.`));
     }
-  });
+  } else {
+    IMGS_WITH_PRIORITY_ATTR_COUNT++;
+  }
 }
 function assertPlaceholderDimensions(dir, imgElement) {
   const computedStyle = window.getComputedStyle(imgElement);
@@ -31664,16 +31582,14 @@ var KeyEventsPlugin = class _KeyEventsPlugin extends EventManagerPlugin {
     }]
   }], null);
 })();
-function bootstrapApplication(rootComponent, options, context2) {
-  return __async(this, null, function* () {
-    const config2 = __spreadValues({
-      rootComponent
-    }, createProvidersConfig(options, context2));
-    if (false) {
-      yield resolveJitResources();
-    }
-    return internalCreateApplication(config2);
-  });
+async function bootstrapApplication(rootComponent, options, context2) {
+  const config2 = __spreadValues({
+    rootComponent
+  }, createProvidersConfig(options, context2));
+  if (false) {
+    await resolveJitResources();
+  }
+  return internalCreateApplication(config2);
 }
 function createProvidersConfig(options, context2) {
   return {
@@ -32586,138 +32502,136 @@ var FetchBackend = class _FetchBackend {
       };
     });
   }
-  doRequest(request, signal2, observer) {
-    return __async(this, null, function* () {
-      const init = this.createRequestInit(request);
-      let response;
+  async doRequest(request, signal2, observer) {
+    const init = this.createRequestInit(request);
+    let response;
+    try {
+      const fetchPromise = this.ngZone.runOutsideAngular(() => this.fetchImpl(request.urlWithParams, __spreadValues({
+        signal: signal2
+      }, init)));
+      silenceSuperfluousUnhandledPromiseRejection(fetchPromise);
+      observer.next({
+        type: HttpEventType.Sent
+      });
+      response = await fetchPromise;
+    } catch (error2) {
+      observer.error(new HttpErrorResponse({
+        error: error2,
+        status: error2.status ?? 0,
+        statusText: error2.statusText,
+        url: request.urlWithParams,
+        headers: error2.headers
+      }));
+      return;
+    }
+    const headers = new HttpHeaders(response.headers);
+    const statusText = response.statusText;
+    const url = response.url || request.urlWithParams;
+    let status = response.status;
+    let body = null;
+    const reportDownloadProgress = request.reportProgress || request.reportDownloadProgress;
+    if (reportDownloadProgress) {
+      observer.next(new HttpHeaderResponse({
+        headers,
+        status,
+        statusText,
+        url
+      }));
+    }
+    if (response.body) {
+      const contentType = response.headers.get(CONTENT_TYPE_HEADER) ?? "";
+      const contentLength = response.headers.get("content-length");
+      const contentLengthValue = contentLength !== null ? Number(contentLength) : NaN;
+      if (this.maxResponseSize !== null && Number.isFinite(contentLengthValue) && contentLengthValue > this.maxResponseSize) {
+        throwBodyTooLargeError(this.maxResponseSize);
+      }
+      const chunks = [];
+      const reader = response.body.getReader();
+      let receivedLength = 0;
+      let decoder;
+      let partialText;
+      const reqZone = typeof Zone !== "undefined" && Zone.current;
+      let canceled = false;
+      await this.ngZone.runOutsideAngular(async () => {
+        while (true) {
+          if (this.destroyRef.destroyed) {
+            await reader.cancel();
+            canceled = true;
+            break;
+          }
+          const {
+            done,
+            value
+          } = await reader.read();
+          if (done) {
+            break;
+          }
+          chunks.push(value);
+          receivedLength += value.length;
+          if (this.maxResponseSize !== null && receivedLength > this.maxResponseSize) {
+            await reader.cancel();
+            throwBodyTooLargeError(this.maxResponseSize);
+          }
+          if (reportDownloadProgress) {
+            partialText = request.responseType === "text" ? (partialText ?? "") + (decoder ??= getTextDecoder(contentType)).decode(value, {
+              stream: true
+            }) : void 0;
+            const reportProgress = () => observer.next({
+              type: HttpEventType.DownloadProgress,
+              total: Number.isFinite(contentLengthValue) ? contentLengthValue : void 0,
+              loaded: receivedLength,
+              partialText
+            });
+            reqZone ? reqZone.run(reportProgress) : reportProgress();
+          }
+        }
+      });
+      if (canceled) {
+        observer.complete();
+        return;
+      }
+      const chunksAll = this.concatChunks(chunks, receivedLength);
       try {
-        const fetchPromise = this.ngZone.runOutsideAngular(() => this.fetchImpl(request.urlWithParams, __spreadValues({
-          signal: signal2
-        }, init)));
-        silenceSuperfluousUnhandledPromiseRejection(fetchPromise);
-        observer.next({
-          type: HttpEventType.Sent
-        });
-        response = yield fetchPromise;
+        body = this.parseBody(request, chunksAll, contentType, status);
       } catch (error2) {
         observer.error(new HttpErrorResponse({
           error: error2,
-          status: error2.status ?? 0,
-          statusText: error2.statusText,
-          url: request.urlWithParams,
-          headers: error2.headers
+          headers: new HttpHeaders(response.headers),
+          status: response.status,
+          statusText: response.statusText,
+          url: response.url || request.urlWithParams
         }));
         return;
       }
-      const headers = new HttpHeaders(response.headers);
-      const statusText = response.statusText;
-      const url = response.url || request.urlWithParams;
-      let status = response.status;
-      let body = null;
-      const reportDownloadProgress = request.reportProgress || request.reportDownloadProgress;
-      if (reportDownloadProgress) {
-        observer.next(new HttpHeaderResponse({
-          headers,
-          status,
-          statusText,
-          url
-        }));
-      }
-      if (response.body) {
-        const contentType = response.headers.get(CONTENT_TYPE_HEADER) ?? "";
-        const contentLength = response.headers.get("content-length");
-        const contentLengthValue = contentLength !== null ? Number(contentLength) : NaN;
-        if (this.maxResponseSize !== null && Number.isFinite(contentLengthValue) && contentLengthValue > this.maxResponseSize) {
-          throwBodyTooLargeError(this.maxResponseSize);
-        }
-        const chunks = [];
-        const reader = response.body.getReader();
-        let receivedLength = 0;
-        let decoder;
-        let partialText;
-        const reqZone = typeof Zone !== "undefined" && Zone.current;
-        let canceled = false;
-        yield this.ngZone.runOutsideAngular(() => __async(this, null, function* () {
-          while (true) {
-            if (this.destroyRef.destroyed) {
-              yield reader.cancel();
-              canceled = true;
-              break;
-            }
-            const {
-              done,
-              value
-            } = yield reader.read();
-            if (done) {
-              break;
-            }
-            chunks.push(value);
-            receivedLength += value.length;
-            if (this.maxResponseSize !== null && receivedLength > this.maxResponseSize) {
-              yield reader.cancel();
-              throwBodyTooLargeError(this.maxResponseSize);
-            }
-            if (reportDownloadProgress) {
-              partialText = request.responseType === "text" ? (partialText ?? "") + (decoder ??= getTextDecoder(contentType)).decode(value, {
-                stream: true
-              }) : void 0;
-              const reportProgress = () => observer.next({
-                type: HttpEventType.DownloadProgress,
-                total: Number.isFinite(contentLengthValue) ? contentLengthValue : void 0,
-                loaded: receivedLength,
-                partialText
-              });
-              reqZone ? reqZone.run(reportProgress) : reportProgress();
-            }
-          }
-        }));
-        if (canceled) {
-          observer.complete();
-          return;
-        }
-        const chunksAll = this.concatChunks(chunks, receivedLength);
-        try {
-          body = this.parseBody(request, chunksAll, contentType, status);
-        } catch (error2) {
-          observer.error(new HttpErrorResponse({
-            error: error2,
-            headers: new HttpHeaders(response.headers),
-            status: response.status,
-            statusText: response.statusText,
-            url: response.url || request.urlWithParams
-          }));
-          return;
-        }
-      }
-      if (status === 0) {
-        status = body ? HTTP_STATUS_CODE_OK : 0;
-      }
-      const ok = status >= 200 && status < 300;
-      const redirected = response.redirected;
-      const responseType = response.type;
-      if (ok) {
-        observer.next(new HttpResponse({
-          body,
-          headers,
-          status,
-          statusText,
-          url,
-          redirected,
-          responseType
-        }));
-        observer.complete();
-      } else {
-        observer.error(new HttpErrorResponse({
-          error: body,
-          headers,
-          status,
-          statusText,
-          url,
-          redirected,
-          responseType
-        }));
-      }
-    });
+    }
+    if (status === 0) {
+      status = body ? HTTP_STATUS_CODE_OK : 0;
+    }
+    const ok = status >= 200 && status < 300;
+    const redirected = response.redirected;
+    const responseType = response.type;
+    if (ok) {
+      observer.next(new HttpResponse({
+        body,
+        headers,
+        status,
+        statusText,
+        url,
+        redirected,
+        responseType
+      }));
+      observer.complete();
+    } else {
+      observer.error(new HttpErrorResponse({
+        error: body,
+        headers,
+        status,
+        statusText,
+        url,
+        redirected,
+        responseType
+      }));
+    }
   }
   parseBody(request, binContent, contentType, status) {
     switch (request.responseType) {
@@ -32823,7 +32737,7 @@ function getTextDecoder(contentType) {
   if (match2 !== null) {
     try {
       return new TextDecoder(match2[1]);
-    } catch (e18) {
+    } catch {
     }
   }
   return new TextDecoder();
@@ -32912,7 +32826,7 @@ function xsrfInterceptorFn(req, next) {
     if (locationOrigin !== requestOrigin) {
       return next(req);
     }
-  } catch (e18) {
+  } catch {
     return next(req);
   }
   const token = inject2(HttpXsrfTokenExtractor).getToken();
@@ -36982,34 +36896,30 @@ var ApplyRedirects = class {
     this.urlSerializer = urlSerializer;
     this.urlTree = urlTree;
   }
-  lineralizeSegments(route, urlTree) {
-    return __async(this, null, function* () {
-      let res = [];
-      let c6 = urlTree.root;
-      while (true) {
-        res = res.concat(c6.segments);
-        if (c6.numberOfChildren === 0) {
-          return res;
-        }
-        if (c6.numberOfChildren > 1 || !c6.children[PRIMARY_OUTLET]) {
-          throw namedOutletsRedirect(`${route.redirectTo}`);
-        }
-        c6 = c6.children[PRIMARY_OUTLET];
+  async lineralizeSegments(route, urlTree) {
+    let res = [];
+    let c6 = urlTree.root;
+    while (true) {
+      res = res.concat(c6.segments);
+      if (c6.numberOfChildren === 0) {
+        return res;
       }
-    });
+      if (c6.numberOfChildren > 1 || !c6.children[PRIMARY_OUTLET]) {
+        throw namedOutletsRedirect(`${route.redirectTo}`);
+      }
+      c6 = c6.children[PRIMARY_OUTLET];
+    }
   }
-  applyRedirectCommands(segments, redirectTo, posParams, currentSnapshot, injector) {
-    return __async(this, null, function* () {
-      const redirect = yield getRedirectResult(redirectTo, currentSnapshot, injector);
-      if (redirect instanceof UrlTree) {
-        throw new AbsoluteRedirect(redirect);
-      }
-      const newTree = this.applyRedirectCreateUrlTree(redirect, this.urlSerializer.parse(redirect), segments, posParams);
-      if (redirect[0] === "/") {
-        throw new AbsoluteRedirect(newTree);
-      }
-      return newTree;
-    });
+  async applyRedirectCommands(segments, redirectTo, posParams, currentSnapshot, injector) {
+    const redirect = await getRedirectResult(redirectTo, currentSnapshot, injector);
+    if (redirect instanceof UrlTree) {
+      throw new AbsoluteRedirect(redirect);
+    }
+    const newTree = this.applyRedirectCreateUrlTree(redirect, this.urlSerializer.parse(redirect), segments, posParams);
+    if (redirect[0] === "/") {
+      throw new AbsoluteRedirect(newTree);
+    }
+    return newTree;
   }
   applyRedirectCreateUrlTree(redirectTo, urlTree, segments, posParams) {
     const newRoot = this.createSegmentGroup(redirectTo, urlTree.root, segments, posParams);
@@ -37295,10 +37205,8 @@ function noLeftoversInUrl(segmentGroup, segments, outlet) {
 }
 var NoLeftoversInUrl = class {
 };
-function recognize$1(injector, configLoader, rootComponentType, config2, urlTree, urlSerializer, paramsInheritanceStrategy, abortSignal) {
-  return __async(this, null, function* () {
-    return new Recognizer(injector, configLoader, rootComponentType, config2, urlTree, paramsInheritanceStrategy, urlSerializer, abortSignal).recognize();
-  });
+async function recognize$1(injector, configLoader, rootComponentType, config2, urlTree, urlSerializer, paramsInheritanceStrategy, abortSignal) {
+  return new Recognizer(injector, configLoader, rootComponentType, config2, urlTree, paramsInheritanceStrategy, urlSerializer, abortSignal).recognize();
 }
 var MAX_ALLOWED_REDIRECTS = 31;
 var Recognizer = class {
@@ -37327,139 +37235,125 @@ var Recognizer = class {
   noMatchError(e18) {
     return new RuntimeError(4002, typeof ngDevMode === "undefined" || ngDevMode ? `Cannot match any routes. URL Segment: '${e18.segmentGroup}'` : `'${e18.segmentGroup}'`);
   }
-  recognize() {
-    return __async(this, null, function* () {
-      const rootSegmentGroup = split(this.urlTree.root, [], [], this.config).segmentGroup;
-      const {
+  async recognize() {
+    const rootSegmentGroup = split(this.urlTree.root, [], [], this.config).segmentGroup;
+    const {
+      children,
+      rootSnapshot
+    } = await this.match(rootSegmentGroup);
+    const rootNode = new TreeNode(rootSnapshot, children);
+    const routeState = new RouterStateSnapshot("", rootNode);
+    const tree2 = createUrlTreeFromSnapshot(rootSnapshot, [], this.urlTree.queryParams, this.urlTree.fragment);
+    tree2.queryParams = this.urlTree.queryParams;
+    routeState.url = this.urlSerializer.serialize(tree2);
+    return {
+      state: routeState,
+      tree: tree2
+    };
+  }
+  async match(rootSegmentGroup) {
+    const rootSnapshot = new ActivatedRouteSnapshot([], Object.freeze({}), Object.freeze(__spreadValues({}, this.urlTree.queryParams)), this.urlTree.fragment, Object.freeze({}), PRIMARY_OUTLET, this.rootComponentType, null, {}, this.injector);
+    try {
+      const children = await this.processSegmentGroup(this.injector, this.config, rootSegmentGroup, PRIMARY_OUTLET, rootSnapshot);
+      return {
         children,
         rootSnapshot
-      } = yield this.match(rootSegmentGroup);
-      const rootNode = new TreeNode(rootSnapshot, children);
-      const routeState = new RouterStateSnapshot("", rootNode);
-      const tree2 = createUrlTreeFromSnapshot(rootSnapshot, [], this.urlTree.queryParams, this.urlTree.fragment);
-      tree2.queryParams = this.urlTree.queryParams;
-      routeState.url = this.urlSerializer.serialize(tree2);
-      return {
-        state: routeState,
-        tree: tree2
       };
-    });
+    } catch (e18) {
+      if (e18 instanceof AbsoluteRedirect) {
+        this.urlTree = e18.urlTree;
+        return this.match(e18.urlTree.root);
+      }
+      if (e18 instanceof NoMatch) {
+        throw this.noMatchError(e18);
+      }
+      throw e18;
+    }
   }
-  match(rootSegmentGroup) {
-    return __async(this, null, function* () {
-      const rootSnapshot = new ActivatedRouteSnapshot([], Object.freeze({}), Object.freeze(__spreadValues({}, this.urlTree.queryParams)), this.urlTree.fragment, Object.freeze({}), PRIMARY_OUTLET, this.rootComponentType, null, {}, this.injector);
+  async processSegmentGroup(injector, config2, segmentGroup, outlet, parentRoute) {
+    if (segmentGroup.segments.length === 0 && segmentGroup.hasChildren()) {
+      return this.processChildren(injector, config2, segmentGroup, parentRoute);
+    }
+    const child = await this.processSegment(injector, config2, segmentGroup, segmentGroup.segments, outlet, true, parentRoute);
+    return child instanceof TreeNode ? [child] : [];
+  }
+  async processChildren(injector, config2, segmentGroup, parentRoute) {
+    const childOutlets = [];
+    for (const child of Object.keys(segmentGroup.children)) {
+      if (child === "primary") {
+        childOutlets.unshift(child);
+      } else {
+        childOutlets.push(child);
+      }
+    }
+    let children = [];
+    for (const childOutlet of childOutlets) {
+      const child = segmentGroup.children[childOutlet];
+      const sortedConfig = sortByMatchingOutlets(config2, childOutlet);
+      const outletChildren = await this.processSegmentGroup(injector, sortedConfig, child, childOutlet, parentRoute);
+      children.push(...outletChildren);
+    }
+    const mergedChildren = mergeEmptyPathMatches(children);
+    if (typeof ngDevMode === "undefined" || ngDevMode) {
+      checkOutletNameUniqueness(mergedChildren);
+    }
+    sortActivatedRouteSnapshots(mergedChildren);
+    return mergedChildren;
+  }
+  async processSegment(injector, routes2, segmentGroup, segments, outlet, allowRedirects, parentRoute) {
+    for (const r of routes2) {
       try {
-        const children = yield this.processSegmentGroup(this.injector, this.config, rootSegmentGroup, PRIMARY_OUTLET, rootSnapshot);
-        return {
-          children,
-          rootSnapshot
-        };
+        return await this.processSegmentAgainstRoute(r._injector ?? injector, routes2, r, segmentGroup, segments, outlet, allowRedirects, parentRoute);
       } catch (e18) {
-        if (e18 instanceof AbsoluteRedirect) {
-          this.urlTree = e18.urlTree;
-          return this.match(e18.urlTree.root);
-        }
-        if (e18 instanceof NoMatch) {
-          throw this.noMatchError(e18);
+        if (e18 instanceof NoMatch || isEmptyError(e18)) {
+          continue;
         }
         throw e18;
       }
-    });
+    }
+    if (noLeftoversInUrl(segmentGroup, segments, outlet)) {
+      return new NoLeftoversInUrl();
+    }
+    throw new NoMatch(segmentGroup);
   }
-  processSegmentGroup(injector, config2, segmentGroup, outlet, parentRoute) {
-    return __async(this, null, function* () {
-      if (segmentGroup.segments.length === 0 && segmentGroup.hasChildren()) {
-        return this.processChildren(injector, config2, segmentGroup, parentRoute);
-      }
-      const child = yield this.processSegment(injector, config2, segmentGroup, segmentGroup.segments, outlet, true, parentRoute);
-      return child instanceof TreeNode ? [child] : [];
-    });
-  }
-  processChildren(injector, config2, segmentGroup, parentRoute) {
-    return __async(this, null, function* () {
-      const childOutlets = [];
-      for (const child of Object.keys(segmentGroup.children)) {
-        if (child === "primary") {
-          childOutlets.unshift(child);
-        } else {
-          childOutlets.push(child);
-        }
-      }
-      let children = [];
-      for (const childOutlet of childOutlets) {
-        const child = segmentGroup.children[childOutlet];
-        const sortedConfig = sortByMatchingOutlets(config2, childOutlet);
-        const outletChildren = yield this.processSegmentGroup(injector, sortedConfig, child, childOutlet, parentRoute);
-        children.push(...outletChildren);
-      }
-      const mergedChildren = mergeEmptyPathMatches(children);
-      if (typeof ngDevMode === "undefined" || ngDevMode) {
-        checkOutletNameUniqueness(mergedChildren);
-      }
-      sortActivatedRouteSnapshots(mergedChildren);
-      return mergedChildren;
-    });
-  }
-  processSegment(injector, routes2, segmentGroup, segments, outlet, allowRedirects, parentRoute) {
-    return __async(this, null, function* () {
-      for (const r of routes2) {
-        try {
-          return yield this.processSegmentAgainstRoute(r._injector ?? injector, routes2, r, segmentGroup, segments, outlet, allowRedirects, parentRoute);
-        } catch (e18) {
-          if (e18 instanceof NoMatch || isEmptyError(e18)) {
-            continue;
-          }
-          throw e18;
-        }
-      }
-      if (noLeftoversInUrl(segmentGroup, segments, outlet)) {
-        return new NoLeftoversInUrl();
-      }
-      throw new NoMatch(segmentGroup);
-    });
-  }
-  processSegmentAgainstRoute(injector, routes2, route, rawSegment, segments, outlet, allowRedirects, parentRoute) {
-    return __async(this, null, function* () {
-      if (getOutlet(route) !== outlet && (outlet === PRIMARY_OUTLET || !emptyPathMatch(rawSegment, segments, route))) {
-        throw new NoMatch(rawSegment);
-      }
-      if (route.redirectTo === void 0) {
-        return this.matchSegmentAgainstRoute(injector, rawSegment, route, segments, outlet, parentRoute);
-      }
-      if (this.allowRedirects && allowRedirects) {
-        return this.expandSegmentAgainstRouteUsingRedirect(injector, rawSegment, routes2, route, segments, outlet, parentRoute);
-      }
+  async processSegmentAgainstRoute(injector, routes2, route, rawSegment, segments, outlet, allowRedirects, parentRoute) {
+    if (getOutlet(route) !== outlet && (outlet === PRIMARY_OUTLET || !emptyPathMatch(rawSegment, segments, route))) {
       throw new NoMatch(rawSegment);
-    });
+    }
+    if (route.redirectTo === void 0) {
+      return this.matchSegmentAgainstRoute(injector, rawSegment, route, segments, outlet, parentRoute);
+    }
+    if (this.allowRedirects && allowRedirects) {
+      return this.expandSegmentAgainstRouteUsingRedirect(injector, rawSegment, routes2, route, segments, outlet, parentRoute);
+    }
+    throw new NoMatch(rawSegment);
   }
-  expandSegmentAgainstRouteUsingRedirect(injector, segmentGroup, routes2, route, segments, outlet, parentRoute) {
-    return __async(this, null, function* () {
-      const {
-        matched,
-        parameters,
-        consumedSegments,
-        positionalParamSegments,
-        remainingSegments
-      } = match(segmentGroup, route, segments);
-      if (!matched) throw new NoMatch(segmentGroup);
-      if (typeof route.redirectTo === "string" && route.redirectTo[0] === "/") {
-        this.absoluteRedirectCount++;
-        if (this.absoluteRedirectCount > MAX_ALLOWED_REDIRECTS) {
-          if (ngDevMode) {
-            throw new RuntimeError(4016, `Detected possible infinite redirect when redirecting from '${this.urlTree}' to '${route.redirectTo}'.
+  async expandSegmentAgainstRouteUsingRedirect(injector, segmentGroup, routes2, route, segments, outlet, parentRoute) {
+    const {
+      matched,
+      parameters,
+      consumedSegments,
+      positionalParamSegments,
+      remainingSegments
+    } = match(segmentGroup, route, segments);
+    if (!matched) throw new NoMatch(segmentGroup);
+    if (typeof route.redirectTo === "string" && route.redirectTo[0] === "/") {
+      this.absoluteRedirectCount++;
+      if (this.absoluteRedirectCount > MAX_ALLOWED_REDIRECTS) {
+        if (ngDevMode) {
+          throw new RuntimeError(4016, `Detected possible infinite redirect when redirecting from '${this.urlTree}' to '${route.redirectTo}'.
 This is currently a dev mode only error but will become a call stack size exceeded error in production in a future major version.`);
-          }
-          this.allowRedirects = false;
         }
+        this.allowRedirects = false;
       }
-      const currentSnapshot = this.createSnapshot(injector, route, segments, parameters, parentRoute);
-      if (this.abortSignal.aborted) {
-        throw new Error(this.abortSignal.reason);
-      }
-      const newTree = yield this.applyRedirects.applyRedirectCommands(consumedSegments, route.redirectTo, positionalParamSegments, createPreMatchRouteSnapshot(currentSnapshot), injector);
-      const newSegments = yield this.applyRedirects.lineralizeSegments(route, newTree);
-      return this.processSegment(injector, routes2, segmentGroup, newSegments.concat(remainingSegments), outlet, false, parentRoute);
-    });
+    }
+    const currentSnapshot = this.createSnapshot(injector, route, segments, parameters, parentRoute);
+    if (this.abortSignal.aborted) {
+      throw new Error(this.abortSignal.reason);
+    }
+    const newTree = await this.applyRedirects.applyRedirectCommands(consumedSegments, route.redirectTo, positionalParamSegments, createPreMatchRouteSnapshot(currentSnapshot), injector);
+    const newSegments = await this.applyRedirects.lineralizeSegments(route, newTree);
+    return this.processSegment(injector, routes2, segmentGroup, newSegments.concat(remainingSegments), outlet, false, parentRoute);
   }
   createSnapshot(injector, route, segments, parameters, parentRoute) {
     const snapshot = new ActivatedRouteSnapshot(segments, parameters, Object.freeze(__spreadValues({}, this.urlTree.queryParams)), this.urlTree.fragment, getData(route), getOutlet(route), route.component ?? route._loadedComponent ?? null, route, getResolve(route), injector);
@@ -37468,83 +37362,79 @@ This is currently a dev mode only error but will become a call stack size exceed
     snapshot.data = Object.freeze(inherited.data);
     return snapshot;
   }
-  matchSegmentAgainstRoute(injector, rawSegment, route, segments, outlet, parentRoute) {
-    return __async(this, null, function* () {
+  async matchSegmentAgainstRoute(injector, rawSegment, route, segments, outlet, parentRoute) {
+    if (this.abortSignal.aborted) {
+      throw new Error(this.abortSignal.reason);
+    }
+    const createSnapshot = (result2) => this.createSnapshot(injector, route, result2.consumedSegments, result2.parameters, parentRoute);
+    const result = await firstValueFrom(matchWithChecks(rawSegment, route, segments, injector, this.urlSerializer, createSnapshot, this.abortSignal));
+    if (route.path === "**") {
+      rawSegment.children = {};
+    }
+    if (!result?.matched) {
+      throw new NoMatch(rawSegment);
+    }
+    injector = route._injector ?? injector;
+    const {
+      routes: childConfig
+    } = await this.getChildConfig(injector, route, segments);
+    const childInjector = route._loadedInjector ?? injector;
+    const {
+      parameters,
+      consumedSegments,
+      remainingSegments
+    } = result;
+    const snapshot = this.createSnapshot(injector, route, consumedSegments, parameters, parentRoute);
+    const {
+      segmentGroup,
+      slicedSegments
+    } = split(rawSegment, consumedSegments, remainingSegments, childConfig, outlet);
+    if (slicedSegments.length === 0 && segmentGroup.hasChildren()) {
+      const children = await this.processChildren(childInjector, childConfig, segmentGroup, snapshot);
+      return new TreeNode(snapshot, children);
+    }
+    if (childConfig.length === 0 && slicedSegments.length === 0) {
+      return new TreeNode(snapshot, []);
+    }
+    const matchedOnOutlet = getOutlet(route) === outlet;
+    const child = await this.processSegment(childInjector, childConfig, segmentGroup, slicedSegments, matchedOnOutlet ? PRIMARY_OUTLET : outlet, true, snapshot);
+    return new TreeNode(snapshot, child instanceof TreeNode ? [child] : []);
+  }
+  async getChildConfig(injector, route, segments) {
+    if (route.children) {
+      return {
+        routes: route.children,
+        injector
+      };
+    }
+    if (route.loadChildren) {
+      if (route._loadedRoutes !== void 0) {
+        const ngModuleFactory = route._loadedNgModuleFactory;
+        if (ngModuleFactory && !route._loadedInjector) {
+          route._loadedInjector = ngModuleFactory.create(injector).injector;
+        }
+        return {
+          routes: route._loadedRoutes,
+          injector: route._loadedInjector
+        };
+      }
       if (this.abortSignal.aborted) {
         throw new Error(this.abortSignal.reason);
       }
-      const createSnapshot = (result2) => this.createSnapshot(injector, route, result2.consumedSegments, result2.parameters, parentRoute);
-      const result = yield firstValueFrom(matchWithChecks(rawSegment, route, segments, injector, this.urlSerializer, createSnapshot, this.abortSignal));
-      if (route.path === "**") {
-        rawSegment.children = {};
+      const shouldLoadResult = await firstValueFrom(runCanLoadGuards(injector, route, segments, this.urlSerializer, this.abortSignal));
+      if (shouldLoadResult) {
+        const cfg = await this.configLoader.loadChildren(injector, route);
+        route._loadedRoutes = cfg.routes;
+        route._loadedInjector = cfg.injector;
+        route._loadedNgModuleFactory = cfg.factory;
+        return cfg;
       }
-      if (!result?.matched) {
-        throw new NoMatch(rawSegment);
-      }
-      injector = route._injector ?? injector;
-      const {
-        routes: childConfig
-      } = yield this.getChildConfig(injector, route, segments);
-      const childInjector = route._loadedInjector ?? injector;
-      const {
-        parameters,
-        consumedSegments,
-        remainingSegments
-      } = result;
-      const snapshot = this.createSnapshot(injector, route, consumedSegments, parameters, parentRoute);
-      const {
-        segmentGroup,
-        slicedSegments
-      } = split(rawSegment, consumedSegments, remainingSegments, childConfig, outlet);
-      if (slicedSegments.length === 0 && segmentGroup.hasChildren()) {
-        const children = yield this.processChildren(childInjector, childConfig, segmentGroup, snapshot);
-        return new TreeNode(snapshot, children);
-      }
-      if (childConfig.length === 0 && slicedSegments.length === 0) {
-        return new TreeNode(snapshot, []);
-      }
-      const matchedOnOutlet = getOutlet(route) === outlet;
-      const child = yield this.processSegment(childInjector, childConfig, segmentGroup, slicedSegments, matchedOnOutlet ? PRIMARY_OUTLET : outlet, true, snapshot);
-      return new TreeNode(snapshot, child instanceof TreeNode ? [child] : []);
-    });
-  }
-  getChildConfig(injector, route, segments) {
-    return __async(this, null, function* () {
-      if (route.children) {
-        return {
-          routes: route.children,
-          injector
-        };
-      }
-      if (route.loadChildren) {
-        if (route._loadedRoutes !== void 0) {
-          const ngModuleFactory = route._loadedNgModuleFactory;
-          if (ngModuleFactory && !route._loadedInjector) {
-            route._loadedInjector = ngModuleFactory.create(injector).injector;
-          }
-          return {
-            routes: route._loadedRoutes,
-            injector: route._loadedInjector
-          };
-        }
-        if (this.abortSignal.aborted) {
-          throw new Error(this.abortSignal.reason);
-        }
-        const shouldLoadResult = yield firstValueFrom(runCanLoadGuards(injector, route, segments, this.urlSerializer, this.abortSignal));
-        if (shouldLoadResult) {
-          const cfg = yield this.configLoader.loadChildren(injector, route);
-          route._loadedRoutes = cfg.routes;
-          route._loadedInjector = cfg.injector;
-          route._loadedNgModuleFactory = cfg.factory;
-          return cfg;
-        }
-        throw canLoadFails(route);
-      }
-      return {
-        routes: [],
-        injector
-      };
-    });
+      throw canLoadFails(route);
+    }
+    return {
+      routes: [],
+      injector
+    };
   }
 };
 function sortActivatedRouteSnapshots(nodes) {
@@ -37599,16 +37489,16 @@ function getResolve(route) {
   return route.resolve || {};
 }
 function recognize(injector, configLoader, rootComponentType, config2, serializer, paramsInheritanceStrategy, abortSignal) {
-  return mergeMap((t54) => __async(null, null, function* () {
+  return mergeMap(async (t54) => {
     const {
       state: targetSnapshot,
       tree: urlAfterRedirects
-    } = yield recognize$1(injector, configLoader, rootComponentType, config2, t54.extractedUrl, serializer, paramsInheritanceStrategy, abortSignal);
+    } = await recognize$1(injector, configLoader, rootComponentType, config2, t54.extractedUrl, serializer, paramsInheritanceStrategy, abortSignal);
     return __spreadProps(__spreadValues({}, t54), {
       targetSnapshot,
       urlAfterRedirects
     });
-  }));
+  });
 }
 function resolveData(paramsInheritanceStrategy) {
   return mergeMap((t54) => {
@@ -37759,33 +37649,31 @@ var RouterConfigLoader = class _RouterConfigLoader {
   onLoadStartListener;
   onLoadEndListener;
   compiler = inject2(Compiler);
-  loadComponent(injector, route) {
-    return __async(this, null, function* () {
-      if (this.componentLoaders.get(route)) {
-        return this.componentLoaders.get(route);
-      } else if (route._loadedComponent) {
-        return Promise.resolve(route._loadedComponent);
-      }
-      if (this.onLoadStartListener) {
-        this.onLoadStartListener(route);
-      }
-      const loader = (() => __async(this, null, function* () {
-        try {
-          const loaded = yield wrapIntoPromise(runInInjectionContext(injector, () => route.loadComponent()));
-          const component = yield maybeResolveResources(maybeUnwrapDefaultExport(loaded));
-          if (this.onLoadEndListener) {
-            this.onLoadEndListener(route);
-          }
-          (typeof ngDevMode === "undefined" || ngDevMode) && assertStandalone(route.path ?? "", component);
-          route._loadedComponent = component;
-          return component;
-        } finally {
-          this.componentLoaders.delete(route);
+  async loadComponent(injector, route) {
+    if (this.componentLoaders.get(route)) {
+      return this.componentLoaders.get(route);
+    } else if (route._loadedComponent) {
+      return Promise.resolve(route._loadedComponent);
+    }
+    if (this.onLoadStartListener) {
+      this.onLoadStartListener(route);
+    }
+    const loader = (async () => {
+      try {
+        const loaded = await wrapIntoPromise(runInInjectionContext(injector, () => route.loadComponent()));
+        const component = await maybeResolveResources(maybeUnwrapDefaultExport(loaded));
+        if (this.onLoadEndListener) {
+          this.onLoadEndListener(route);
         }
-      }))();
-      this.componentLoaders.set(route, loader);
-      return loader;
-    });
+        (typeof ngDevMode === "undefined" || ngDevMode) && assertStandalone(route.path ?? "", component);
+        route._loadedComponent = component;
+        return component;
+      } finally {
+        this.componentLoaders.delete(route);
+      }
+    })();
+    this.componentLoaders.set(route, loader);
+    return loader;
   }
   loadChildren(parentInjector, route) {
     if (this.childrenLoaders.get(route)) {
@@ -37799,9 +37687,9 @@ var RouterConfigLoader = class _RouterConfigLoader {
     if (this.onLoadStartListener) {
       this.onLoadStartListener(route);
     }
-    const loader = (() => __async(this, null, function* () {
+    const loader = (async () => {
       try {
-        const result = yield loadChildren(route, this.compiler, parentInjector, this.onLoadEndListener);
+        const result = await loadChildren(route, this.compiler, parentInjector, this.onLoadEndListener);
         route._loadedRoutes = result.routes;
         route._loadedInjector = result.injector;
         route._loadedNgModuleFactory = result.factory;
@@ -37809,7 +37697,7 @@ var RouterConfigLoader = class _RouterConfigLoader {
       } finally {
         this.childrenLoaders.delete(route);
       }
-    }))();
+    })();
     this.childrenLoaders.set(route, loader);
     return loader;
   }
@@ -37826,54 +37714,50 @@ var RouterConfigLoader = class _RouterConfigLoader {
     type: Service
   }], null, null);
 })();
-function loadChildren(route, compiler, parentInjector, onLoadEndListener) {
-  return __async(this, null, function* () {
-    const loaded = yield wrapIntoPromise(runInInjectionContext(parentInjector, () => route.loadChildren()));
-    const t54 = yield maybeResolveResources(maybeUnwrapDefaultExport(loaded));
-    let factoryOrRoutes;
-    if (t54 instanceof NgModuleFactory$1 || Array.isArray(t54)) {
-      factoryOrRoutes = t54;
-    } else {
-      factoryOrRoutes = yield compiler.compileModuleAsync(t54);
-    }
-    if (onLoadEndListener) {
-      onLoadEndListener(route);
-    }
-    let injector;
-    let rawRoutes;
-    let requireStandaloneComponents = false;
-    let factory = void 0;
-    if (Array.isArray(factoryOrRoutes)) {
-      rawRoutes = factoryOrRoutes;
-      requireStandaloneComponents = true;
-    } else {
-      injector = factoryOrRoutes.create(parentInjector).injector;
-      factory = factoryOrRoutes;
-      rawRoutes = injector.get(ROUTES, [], {
-        optional: true,
-        self: true
-      }).flat();
-    }
-    const routes2 = rawRoutes.map(standardizeConfig);
-    (typeof ngDevMode === "undefined" || ngDevMode) && validateConfig(routes2, route.path, requireStandaloneComponents);
-    return {
-      routes: routes2,
-      injector,
-      factory
-    };
-  });
+async function loadChildren(route, compiler, parentInjector, onLoadEndListener) {
+  const loaded = await wrapIntoPromise(runInInjectionContext(parentInjector, () => route.loadChildren()));
+  const t54 = await maybeResolveResources(maybeUnwrapDefaultExport(loaded));
+  let factoryOrRoutes;
+  if (t54 instanceof NgModuleFactory$1 || Array.isArray(t54)) {
+    factoryOrRoutes = t54;
+  } else {
+    factoryOrRoutes = await compiler.compileModuleAsync(t54);
+  }
+  if (onLoadEndListener) {
+    onLoadEndListener(route);
+  }
+  let injector;
+  let rawRoutes;
+  let requireStandaloneComponents = false;
+  let factory = void 0;
+  if (Array.isArray(factoryOrRoutes)) {
+    rawRoutes = factoryOrRoutes;
+    requireStandaloneComponents = true;
+  } else {
+    injector = factoryOrRoutes.create(parentInjector).injector;
+    factory = factoryOrRoutes;
+    rawRoutes = injector.get(ROUTES, [], {
+      optional: true,
+      self: true
+    }).flat();
+  }
+  const routes2 = rawRoutes.map(standardizeConfig);
+  (typeof ngDevMode === "undefined" || ngDevMode) && validateConfig(routes2, route.path, requireStandaloneComponents);
+  return {
+    routes: routes2,
+    injector,
+    factory
+  };
 }
-function maybeResolveResources(value) {
-  return __async(this, null, function* () {
-    if (false) {
-      try {
-        yield resolveComponentResources(fetch);
-      } catch (error2) {
-        console.error(error2);
-      }
+async function maybeResolveResources(value) {
+  if (false) {
+    try {
+      await resolveComponentResources(fetch);
+    } catch (error2) {
+      console.error(error2);
     }
-    return value;
-  });
+  }
+  return value;
 }
 var UrlHandlingStrategy = class _UrlHandlingStrategy {
   static \u0275fac = function UrlHandlingStrategy_Factory(__ngFactoryType__) {
@@ -39681,8 +39565,8 @@ var RouterScroller = class _RouterScroller {
   scheduleScrollEvent(routerEvent, anchor) {
     if (this.isHydrating) return;
     const scroll = untracked2(this.transitions.currentNavigation)?.extras.scroll;
-    this.zone.runOutsideAngular(() => __async(this, null, function* () {
-      yield new Promise((resolve) => {
+    this.zone.runOutsideAngular(async () => {
+      await new Promise((resolve) => {
         setTimeout(resolve);
         if (typeof requestAnimationFrame !== "undefined") {
           requestAnimationFrame(resolve);
@@ -39691,7 +39575,7 @@ var RouterScroller = class _RouterScroller {
       this.zone.run(() => {
         this.transitions.events.next(new Scroll(routerEvent, this.lastSource === "popstate" ? this.store[this.restoredId] : null, anchor, scroll));
       });
-    }));
+    });
   }
   ngOnDestroy() {
     this.routerEventsSubscription?.unsubscribe();
@@ -39762,65 +39646,63 @@ var NavigationStateManager = class _NavigationStateManager extends StateManager 
     });
     return this.nonRouterEntryChangeListener;
   }
-  handleRouterEvent(e18, transition2) {
-    return __async(this, null, function* () {
-      this.currentNavigation = __spreadProps(__spreadValues({}, this.currentNavigation), {
-        routerTransition: transition2
-      });
-      if (e18 instanceof NavigationStart) {
-        this.updateStateMemento();
-        if (this.precommitHandlerSupported) {
-          this.maybeCreateNavigationForTransition(transition2);
-        }
-      } else if (e18 instanceof NavigationSkipped) {
-        this.finishNavigation();
-        this.commitTransition(transition2);
-      } else if (e18 instanceof BeforeRoutesRecognized) {
-        transition2.routesRecognizeHandler.deferredHandle = new Promise((resolve) => __async(this, null, function* () {
-          if (this.urlUpdateStrategy === "eager") {
-            try {
-              this.maybeCreateNavigationForTransition(transition2);
-              yield this.currentNavigation.commitUrl?.();
-            } catch (e19) {
-              return;
-            }
-          }
-          resolve();
-        }));
-      } else if (e18 instanceof BeforeActivateRoutes) {
-        transition2.beforeActivateHandler.deferredHandle = new Promise((resolve) => __async(this, null, function* () {
-          if (this.urlUpdateStrategy === "deferred") {
-            try {
-              this.maybeCreateNavigationForTransition(transition2);
-              yield this.currentNavigation.commitUrl?.();
-            } catch (e19) {
-              return;
-            }
-          }
-          this.commitTransition(transition2);
-          resolve();
-        }));
-      } else if (e18 instanceof NavigationCancel || e18 instanceof NavigationError) {
-        const redirectingBeforeUrlCommit = e18 instanceof NavigationCancel && e18.code === NavigationCancellationCode.Redirect && !!this.currentNavigation.commitUrl;
-        if (redirectingBeforeUrlCommit) {
-          return;
-        }
-        void this.cancel(transition2, e18);
-      } else if (e18 instanceof NavigationEnd) {
-        const {
-          resolveHandler,
-          removeAbortListener
-        } = this.currentNavigation;
-        this.currentNavigation = {};
-        removeAbortListener?.();
-        this.activeHistoryEntry = this.navigation.currentEntry;
-        afterNextRender({
-          read: () => resolveHandler?.()
-        }, {
-          injector: this.injector
-        });
-      }
+  async handleRouterEvent(e18, transition2) {
+    this.currentNavigation = __spreadProps(__spreadValues({}, this.currentNavigation), {
+      routerTransition: transition2
     });
+    if (e18 instanceof NavigationStart) {
+      this.updateStateMemento();
+      if (this.precommitHandlerSupported) {
+        this.maybeCreateNavigationForTransition(transition2);
+      }
+    } else if (e18 instanceof NavigationSkipped) {
+      this.finishNavigation();
+      this.commitTransition(transition2);
+    } else if (e18 instanceof BeforeRoutesRecognized) {
+      transition2.routesRecognizeHandler.deferredHandle = new Promise(async (resolve) => {
+        if (this.urlUpdateStrategy === "eager") {
+          try {
+            this.maybeCreateNavigationForTransition(transition2);
+            await this.currentNavigation.commitUrl?.();
+          } catch {
+            return;
+          }
+        }
+        resolve();
+      });
+    } else if (e18 instanceof BeforeActivateRoutes) {
+      transition2.beforeActivateHandler.deferredHandle = new Promise(async (resolve) => {
+        if (this.urlUpdateStrategy === "deferred") {
+          try {
+            this.maybeCreateNavigationForTransition(transition2);
+            await this.currentNavigation.commitUrl?.();
+          } catch {
+            return;
+          }
+        }
+        this.commitTransition(transition2);
+        resolve();
+      });
+    } else if (e18 instanceof NavigationCancel || e18 instanceof NavigationError) {
+      const redirectingBeforeUrlCommit = e18 instanceof NavigationCancel && e18.code === NavigationCancellationCode.Redirect && !!this.currentNavigation.commitUrl;
+      if (redirectingBeforeUrlCommit) {
+        return;
+      }
+      void this.cancel(transition2, e18);
+    } else if (e18 instanceof NavigationEnd) {
+      const {
+        resolveHandler,
+        removeAbortListener
+      } = this.currentNavigation;
+      this.currentNavigation = {};
+      removeAbortListener?.();
+      this.activeHistoryEntry = this.navigation.currentEntry;
+      afterNextRender({
+        read: () => resolveHandler?.()
+      }, {
+        injector: this.injector
+      });
+    }
   }
   maybeCreateNavigationForTransition(transition2) {
     const {
@@ -39857,47 +39739,45 @@ var NavigationStateManager = class _NavigationStateManager extends StateManager 
     this.currentNavigation?.resolveHandler?.();
     this.currentNavigation = {};
   }
-  cancel(transition2, cause) {
-    return __async(this, null, function* () {
-      this.currentNavigation.rejectNavigateEvent?.();
-      const clearedState = {};
-      this.currentNavigation = clearedState;
-      if (isRedirectingEvent(cause)) {
+  async cancel(transition2, cause) {
+    this.currentNavigation.rejectNavigateEvent?.();
+    const clearedState = {};
+    this.currentNavigation = clearedState;
+    if (isRedirectingEvent(cause)) {
+      return;
+    }
+    const isTraversalReset = this.canceledNavigationResolution === "computed" && this.navigation.currentEntry.key !== this.activeHistoryEntry.key;
+    this.resetInternalState(transition2.finalUrl, isTraversalReset);
+    if (this.navigation.currentEntry.id === this.activeHistoryEntry.id) {
+      return;
+    }
+    if (cause instanceof NavigationCancel && cause.code === NavigationCancellationCode.Aborted) {
+      await Promise.resolve();
+      if (this.currentNavigation !== clearedState) {
         return;
       }
-      const isTraversalReset = this.canceledNavigationResolution === "computed" && this.navigation.currentEntry.key !== this.activeHistoryEntry.key;
-      this.resetInternalState(transition2.finalUrl, isTraversalReset);
-      if (this.navigation.currentEntry.id === this.activeHistoryEntry.id) {
-        return;
-      }
-      if (cause instanceof NavigationCancel && cause.code === NavigationCancellationCode.Aborted) {
-        yield Promise.resolve();
-        if (this.currentNavigation !== clearedState) {
-          return;
+    }
+    if (isTraversalReset) {
+      handleResultRejections(this.navigation.traverseTo(this.activeHistoryEntry.key, {
+        info: {
+          \u0275routerInfo: {
+            intercept: false
+          }
         }
-      }
-      if (isTraversalReset) {
-        handleResultRejections(this.navigation.traverseTo(this.activeHistoryEntry.key, {
-          info: {
-            \u0275routerInfo: {
-              intercept: false
-            }
+      }));
+    } else {
+      const internalPath = this.urlSerializer.serialize(this.getCurrentUrlTree());
+      const pathOrUrl = this.location.prepareExternalUrl(internalPath);
+      handleResultRejections(this.navigation.navigate(pathOrUrl, {
+        state: this.activeHistoryEntry.getState(),
+        history: "replace",
+        info: {
+          \u0275routerInfo: {
+            intercept: false
           }
-        }));
-      } else {
-        const internalPath = this.urlSerializer.serialize(this.getCurrentUrlTree());
-        const pathOrUrl = this.location.prepareExternalUrl(internalPath);
-        handleResultRejections(this.navigation.navigate(pathOrUrl, {
-          state: this.activeHistoryEntry.getState(),
-          history: "replace",
-          info: {
-            \u0275routerInfo: {
-              intercept: false
-            }
-          }
-        }));
-      }
-    });
+        }
+      }));
+    }
   }
   resetInternalState(finalUrl, traversalReset) {
     this.routerState = this.stateMemento.routerState;
@@ -39979,7 +39859,7 @@ var NavigationStateManager = class _NavigationStateManager extends StateManager 
           return precommitHandlerPromise;
         };
       });
-      this.currentNavigation.commitUrl = () => __async(this, null, function* () {
+      this.currentNavigation.commitUrl = async () => {
         this.currentNavigation.commitUrl = void 0;
         const transition2 = this.currentNavigation.routerTransition;
         if (transition2 && !transition2.extras.skipLocationChange) {
@@ -39987,14 +39867,14 @@ var NavigationStateManager = class _NavigationStateManager extends StateManager 
           const history = this.location.isCurrentPathEqualTo(internalPath) || !!transition2.extras.replaceUrl ? "replace" : "push";
           const state2 = __spreadValues(__spreadValues({}, transition2.extras.state), this.generateNgRouterState(transition2));
           const pathOrUrl = this.location.prepareExternalUrl(internalPath);
-          (yield redirect)(pathOrUrl, {
+          (await redirect)(pathOrUrl, {
             state: state2,
             history
           });
         }
         resolvePrecommitHandler();
-        return yield this.navigation.transition?.committed;
-      });
+        return await this.navigation.transition?.committed;
+      };
     }
     event.intercept(interceptOptions);
     if (!isTriggeredByRouterTransition) {
@@ -42241,7 +42121,7 @@ var BaseFormatter = class {
     let canonLocale;
     try {
       canonLocale = locale ? Intl.getCanonicalLocales(locale)[0] : this.currentLocale;
-    } catch (e18) {
+    } catch {
       console.warn(`Trying to use invalid locale tag '${locale}' for the Ignite UI components. Using last valid used tag.`);
       canonLocale = this.currentLocale;
     }
@@ -42947,7 +42827,7 @@ var I18nManager = class _I18nManager extends I18nManagerEventTarget {
     let newLocale = this.currentLocale;
     try {
       newLocale = Intl.getCanonicalLocales(locale)[0];
-    } catch (e18) {
+    } catch {
       console.warn(`Trying to switch to invalid locale tag '${locale}' for the Ignite UI components. Using last valid tag '${this.currentLocale}'.`);
     }
     if (this.currentLocale !== newLocale) {
@@ -42972,7 +42852,7 @@ var I18nManager = class _I18nManager extends I18nManagerEventTarget {
   getLocaleObject(locale) {
     try {
       return this.localeFormatter.getIntlFormatter(locale);
-    } catch (e18) {
+    } catch {
       console.warn(`Invalid locale tag '${locale}' using for resources for the Ignite UI components. Using the default 'en-US'.`);
     }
     return this.localeFormatter.getIntlFormatter(this.defaultLocale);
@@ -46386,7 +46266,7 @@ var IgxTouchManager = class {
       if (this._setPointerCapture && typeof this.target.setPointerCapture === "function") {
         try {
           this.target.setPointerCapture(event.pointerId);
-        } catch (e18) {
+        } catch {
         }
       }
       if (this.callbacks.pointerDown) {
@@ -46545,7 +46425,7 @@ var IgxTouchManager = class {
     if (this._setPointerCapture && typeof this.target.releasePointerCapture === "function") {
       try {
         this.target.releasePointerCapture(pointerId);
-      } catch (e18) {
+      } catch {
       }
     }
   }
@@ -47541,10 +47421,10 @@ function* generateMonth(value, firstWeekDay) {
     month
   });
   const offset = modulo(start.day - firstWeekDay, daysInWeek);
-  yield* __yieldStar(calendarRange({
+  yield* calendarRange({
     start: start.add("day", -offset),
     end: 42
-  }));
+  });
 }
 function getYearRange(current, range) {
   const year = toCalendarDay(current).year;
@@ -49849,7 +49729,7 @@ var BaseFormatter2 = class {
   verifyLocale(locale) {
     try {
       getLocaleFirstDayOfWeek(locale);
-    } catch (e18) {
+    } catch {
       return void 0;
     }
     return locale;
@@ -167562,13 +167442,13 @@ var DashboardComponent = class _DashboardComponent {
       IgxNumericYAxisComponent,
       IgxColumnSeriesComponent,
       IgxScatterSeriesComponent
-    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.section[_ngcontent-%COMP%] {\n  margin: 2rem 0;\n}\n.section[_ngcontent-%COMP%]:first-of-type {\n  margin-top: 0;\n}\n.section[_ngcontent-%COMP%]:last-of-type {\n  margin-bottom: 0;\n}\n.section__col[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.section__header[_ngcontent-%COMP%] {\n  display: flex;\n  min-height: 2.5rem;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 1rem;\n}\n@media only screen and (max-width: 900px) {\n  .section__header[_ngcontent-%COMP%] {\n    flex-direction: column;\n    flex-wrap: wrap;\n    min-height: 0;\n    justify-content: center;\n  }\n  .section__header[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n    margin-bottom: 0.5rem;\n  }\n}\n.section__header--small[_ngcontent-%COMP%] {\n  margin-bottom: 0.6666666667rem;\n}\n.section__header-title[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n  font-size: 1.25rem;\n  line-height: normal;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n}\n.order-stats[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, 260px);\n  grid-auto-rows: auto;\n  grid-gap: 2rem;\n}\n.order-stats__item[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n}\n.order-stats__icon[_ngcontent-%COMP%] {\n  font-size: 3rem;\n  height: 3rem;\n  width: 3rem;\n  color: var(--%NS%ig-primary-500);\n  margin-right: 0.5rem;\n}\n.order-stats__divider[_ngcontent-%COMP%] {\n  min-width: 1px;\n  height: 3.5rem;\n  display: inline-flex;\n  margin: 0 1rem !important;\n}\n.order-stats__label[_ngcontent-%COMP%] {\n  font-size: 1rem;\n}\n.order-stats__numbers[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  font-size: 2rem;\n  line-height: 1;\n}\n.order-stats__inner[_ngcontent-%COMP%] {\n  line-height: normal;\n}\n.order-stats__numbers-percent[_ngcontent-%COMP%] {\n  margin-left: 0.5rem;\n  display: flex;\n  align-items: center;\n  font-size: 0.75rem;\n  line-height: 1;\n}\n.order-stats__numbers-icon[_ngcontent-%COMP%] {\n  font-size: 1.125rem;\n  width: 1.125rem;\n  height: 1.125rem;\n}\n.grid-wrapper[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n  grid-gap: 2rem;\n}\n.grid-wrapper__card[_ngcontent-%COMP%] {\n  max-height: 100%;\n  height: 100%;\n  border: none !important;\n}\n.grid-wrapper__card[_ngcontent-%COMP%]   igx-card-media[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: #fff;\n}\n.grid-wrapper__card[_ngcontent-%COMP%]   igx-card-media[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  width: auto;\n  height: auto;\n  max-width: 100%;\n  max-height: 100%;\n  object-fit: contain;\n}\n.grid-wrapper__card--charts[_ngcontent-%COMP%] {\n  align-items: center;\n  justify-content: center;\n  max-height: 100%;\n  height: 100%;\n}\n.grid-wrapper--fixed-height[_ngcontent-%COMP%] {\n  grid-auto-rows: 18.125rem;\n}\n.grid-wrapper--summary[_ngcontent-%COMP%] {\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n}\n.carousel[_ngcontent-%COMP%] {\n  border: 0.0625rem solid var(--%NS%ig-gray-400);\n  border-radius: clamp(0rem, var(--%NS%ig-radius-factor, 0.25) * 1.5rem, 1.5rem);\n  overflow: hidden;\n}\n.carousel[_ngcontent-%COMP%]     .igx-carousel__arrow--prev {\n  margin-inline-start: 1.5rem;\n}\n.carousel[_ngcontent-%COMP%]     .igx-carousel__arrow--next {\n  margin-inline-end: 1.5rem;\n}\n.carousel__card-total-earned[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.carousel__card-divider[_ngcontent-%COMP%] {\n  margin: 0 0.25rem;\n}\n.chart__legend[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.chart__legend-item[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  font-size: 0.875rem;\n}\n.chart__legend-item[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n  width: 1rem;\n  height: 1rem;\n  border-radius: 4px;\n}\n.chart__legend-item[_ngcontent-%COMP%]:last-of-type {\n  margin-left: 0.5rem;\n}\n.chart__legend-item-color-p[_ngcontent-%COMP%] {\n  background: #9BE96B;\n}\n.chart__legend-item-color-s[_ngcontent-%COMP%] {\n  background: #8A5FAB;\n}\n.chart__linear-label[_ngcontent-%COMP%] {\n  font-size: 12px;\n  line-height: normal;\n}\n.chart__col[_ngcontent-%COMP%] {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  justify-content: center;\n  padding: 0 2rem;\n}\n.chart__col--pie[_ngcontent-%COMP%] {\n  flex-direction: row-reverse;\n  align-items: center;\n}\n.chart__row[_ngcontent-%COMP%] {\n  display: flex;\n  width: 100%;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.chart__row[_ngcontent-%COMP%]:nth-child(1) {\n  margin-right: 0.25rem;\n}\n.chart--pie[_ngcontent-%COMP%] {\n  flex-direction: row-reverse !important;\n}\n.chart--pie[_ngcontent-%COMP%]   .igx-pie-chart[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n}\n.chart__legend-item-badge[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n}\n.chart[_ngcontent-%COMP%]   igx-linear-gauge[_ngcontent-%COMP%] {\n  width: 100%;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item {\n  margin-bottom: 0.25rem;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item-badge {\n  margin-right: 0.25rem;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item, \n[_nghost-%COMP%]     .ig-chart-legend-item-badge {\n  display: flex !important;\n  align-items: center;\n}\n.card-stats-horizontal[_ngcontent-%COMP%] {\n  min-width: 13.75rem;\n  padding: 1rem;\n  margin-bottom: 1rem;\n  flex: 1;\n}\n.card-stats-horizontal__title[_ngcontent-%COMP%] {\n  font-size: 1.75rem !important;\n  line-height: normal !important;\n  color: var(--%NS%ig-primary-500);\n}\n.card-stats-horizontal__subtitle[_ngcontent-%COMP%] {\n  text-transform: uppercase !important;\n  font-size: 0.875rem !important;\n  line-height: normal !important;\n  margin-top: 0.25rem !important;\n  color: var(--%NS%ig-gray-800);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n}\n.card-stats-horizontal__media[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  margin-left: 0.5rem;\n  margin-right: 1rem;\n}\n.card-stats-horizontal__media[_ngcontent-%COMP%]   .igx-icon[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-primary-500);\n  font-size: 3.25rem;\n  height: 3.25rem;\n  width: 3.25rem;\n}\n.progress-bar[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  line-height: normal;\n  margin-bottom: 0.5rem;\n}\n.progress-bar__label[_ngcontent-%COMP%] {\n  font-size: 0.875rem;\n}\n.progress-bar__inner[_ngcontent-%COMP%] {\n  display: flex;\n  line-height: 1;\n  align-items: center;\n}\n.progress-bar__inner[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  margin-left: 0.5rem;\n  font-size: 0.75rem;\n}\n.igx-linear-bar__base[_ngcontent-%COMP%] {\n  height: 0.5rem;\n  border-radius: 0 0.25rem 0.25rem 0;\n}\n  .color-amazon .igx-linear-bar__indicator {\n  background: #9BE96B !important;\n}\n  .color-ebay .igx-linear-bar__indicator {\n  background: #8A5FAB !important;\n}\n  .color-website .igx-linear-bar__indicator {\n  background: #6AAFFF !important;\n}\n  .color-facebook .igx-linear-bar__indicator {\n  background: #97F3E4 !important;\n}\n/*# sourceMappingURL=dashboard.component.css.map */"], changeDetection: 1 });
+    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.section[_ngcontent-%COMP%] {\n  margin: 2rem 0;\n}\n.section[_ngcontent-%COMP%]:first-of-type {\n  margin-top: 0;\n}\n.section[_ngcontent-%COMP%]:last-of-type {\n  margin-bottom: 0;\n}\n.section__col[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.section__header[_ngcontent-%COMP%] {\n  display: flex;\n  min-height: 2.5rem;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 1rem;\n}\n@media only screen and (max-width: 900px) {\n  .section__header[_ngcontent-%COMP%] {\n    flex-direction: column;\n    flex-wrap: wrap;\n    min-height: 0;\n    justify-content: center;\n  }\n  .section__header[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n    margin-bottom: 0.5rem;\n  }\n}\n.section__header--small[_ngcontent-%COMP%] {\n  margin-bottom: 0.6666666667rem;\n}\n.section__header-title[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n  font-size: 1.25rem;\n  line-height: normal;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n}\n.order-stats[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, 260px);\n  grid-auto-rows: auto;\n  grid-gap: 2rem;\n}\n.order-stats__item[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n}\n.order-stats__icon[_ngcontent-%COMP%] {\n  font-size: 3rem;\n  height: 3rem;\n  width: 3rem;\n  color: var(--%NS%ig-primary-500);\n  margin-right: 0.5rem;\n}\n.order-stats__divider[_ngcontent-%COMP%] {\n  min-width: 1px;\n  height: 3.5rem;\n  display: inline-flex;\n  margin: 0 1rem !important;\n}\n.order-stats__label[_ngcontent-%COMP%] {\n  font-size: 1rem;\n}\n.order-stats__numbers[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  font-size: 2rem;\n  line-height: 1;\n}\n.order-stats__inner[_ngcontent-%COMP%] {\n  line-height: normal;\n}\n.order-stats__numbers-percent[_ngcontent-%COMP%] {\n  margin-left: 0.5rem;\n  display: flex;\n  align-items: center;\n  font-size: 0.75rem;\n  line-height: 1;\n}\n.order-stats__numbers-icon[_ngcontent-%COMP%] {\n  font-size: 1.125rem;\n  width: 1.125rem;\n  height: 1.125rem;\n}\n.grid-wrapper[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n  grid-gap: 2rem;\n}\n.grid-wrapper__card[_ngcontent-%COMP%] {\n  max-height: 100%;\n  height: 100%;\n  border: none !important;\n}\n.grid-wrapper__card[_ngcontent-%COMP%]   igx-card-media[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: #fff;\n}\n.grid-wrapper__card[_ngcontent-%COMP%]   igx-card-media[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  width: auto;\n  height: auto;\n  max-width: 100%;\n  max-height: 100%;\n  object-fit: contain;\n}\n.grid-wrapper__card--charts[_ngcontent-%COMP%] {\n  align-items: center;\n  justify-content: center;\n  max-height: 100%;\n  height: 100%;\n}\n.grid-wrapper--fixed-height[_ngcontent-%COMP%] {\n  grid-auto-rows: 18.125rem;\n}\n.grid-wrapper--summary[_ngcontent-%COMP%] {\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n}\n.carousel[_ngcontent-%COMP%] {\n  border: 0.0625rem solid var(--%NS%ig-gray-400);\n  border-radius: clamp(0rem, var(--%NS%ig-radius-factor, 0.25) * 1.5rem, 1.5rem);\n  overflow: hidden;\n}\n.carousel[_ngcontent-%COMP%]     .igx-carousel__arrow--prev {\n  margin-inline-start: 1.5rem;\n}\n.carousel[_ngcontent-%COMP%]     .igx-carousel__arrow--next {\n  margin-inline-end: 1.5rem;\n}\n.carousel__card-total-earned[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.carousel__card-divider[_ngcontent-%COMP%] {\n  margin: 0 0.25rem;\n}\n.chart__legend[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.chart__legend-item[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  font-size: 0.875rem;\n}\n.chart__legend-item[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n  width: 1rem;\n  height: 1rem;\n  border-radius: 4px;\n}\n.chart__legend-item[_ngcontent-%COMP%]:last-of-type {\n  margin-left: 0.5rem;\n}\n.chart__legend-item-color-p[_ngcontent-%COMP%] {\n  background: #9BE96B;\n}\n.chart__legend-item-color-s[_ngcontent-%COMP%] {\n  background: #8A5FAB;\n}\n.chart__linear-label[_ngcontent-%COMP%] {\n  font-size: 12px;\n  line-height: normal;\n}\n.chart__col[_ngcontent-%COMP%] {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  justify-content: center;\n  padding: 0 2rem;\n}\n.chart__col--pie[_ngcontent-%COMP%] {\n  flex-direction: row-reverse;\n  align-items: center;\n}\n.chart__row[_ngcontent-%COMP%] {\n  display: flex;\n  width: 100%;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.chart__row[_ngcontent-%COMP%]:nth-child(1) {\n  margin-right: 0.25rem;\n}\n.chart--pie[_ngcontent-%COMP%] {\n  flex-direction: row-reverse !important;\n}\n.chart--pie[_ngcontent-%COMP%]   .igx-pie-chart[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n}\n.chart__legend-item-badge[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n}\n.chart[_ngcontent-%COMP%]   igx-linear-gauge[_ngcontent-%COMP%] {\n  width: 100%;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item {\n  margin-bottom: 0.25rem;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item-badge {\n  margin-right: 0.25rem;\n}\n[_nghost-%COMP%]     .ig-chart-legend-item, \n[_nghost-%COMP%]     .ig-chart-legend-item-badge {\n  display: flex !important;\n  align-items: center;\n}\n.card-stats-horizontal[_ngcontent-%COMP%] {\n  min-width: 13.75rem;\n  padding: 1rem;\n  margin-bottom: 1rem;\n  flex: 1;\n}\n.card-stats-horizontal__title[_ngcontent-%COMP%] {\n  font-size: 1.75rem !important;\n  line-height: normal !important;\n  color: var(--%NS%ig-primary-500);\n}\n.card-stats-horizontal__subtitle[_ngcontent-%COMP%] {\n  text-transform: uppercase !important;\n  font-size: 0.875rem !important;\n  line-height: normal !important;\n  margin-top: 0.25rem !important;\n  color: var(--%NS%ig-gray-800);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n}\n.card-stats-horizontal__media[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  margin-left: 0.5rem;\n  margin-right: 1rem;\n}\n.card-stats-horizontal__media[_ngcontent-%COMP%]   .igx-icon[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-primary-500);\n  font-size: 3.25rem;\n  height: 3.25rem;\n  width: 3.25rem;\n}\n.progress-bar[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  line-height: normal;\n  margin-bottom: 0.5rem;\n}\n.progress-bar__label[_ngcontent-%COMP%] {\n  font-size: 0.875rem;\n}\n.progress-bar__inner[_ngcontent-%COMP%] {\n  display: flex;\n  line-height: 1;\n  align-items: center;\n}\n.progress-bar__inner[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  margin-left: 0.5rem;\n  font-size: 0.75rem;\n}\n.igx-linear-bar__base[_ngcontent-%COMP%] {\n  height: 0.5rem;\n  border-radius: 0 0.25rem 0.25rem 0;\n}\n  .color-amazon .igx-linear-bar__indicator {\n  background: #9BE96B !important;\n}\n  .color-ebay .igx-linear-bar__indicator {\n  background: #8A5FAB !important;\n}\n  .color-website .igx-linear-bar__indicator {\n  background: #6AAFFF !important;\n}\n  .color-facebook .igx-linear-bar__indicator {\n  background: #97F3E4 !important;\n}\n/*# sourceMappingURL=dashboard.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DashboardComponent, [{
     type: Component,
-    args: [{ selector: "app-dashboard", changeDetection: ChangeDetectionStrategy.Eager, imports: [
+    args: [{ selector: "app-dashboard", imports: [
       IgxIconComponent,
       IgxDividerComponent,
       IgxButtonDirective,
@@ -167863,7 +167743,7 @@ var DashboardComponent = class _DashboardComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DashboardComponent, { className: "DashboardComponent", filePath: "src/app/dashboard/dashboard.component.ts", lineNumber: 59 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DashboardComponent, { className: "DashboardComponent", filePath: "src/app/dashboard/dashboard.component.ts", lineNumber: 58 });
 })();
 
 // src/app/products/localData.ts
@@ -170126,6 +170006,7 @@ var IgxChipComponent = class _IgxChipComponent {
     this.animateOnRelease = true;
     this.hideBaseOnDrag = true;
     this.removable = false;
+    this.outlined = false;
     this.selectable = false;
     this.class = "";
     this.disabled = false;
@@ -170440,7 +170321,7 @@ var IgxChipComponent = class _IgxChipComponent {
           \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.defaultSelectIcon = _t.first);
         }
       },
-      hostVars: 18,
+      hostVars: 20,
       hostBindings: function IgxChipComponent_HostBindings(rf, ctx) {
         if (rf & 1) {
           \u0275\u0275listener("keydown", function IgxChipComponent_keydown_HostBindingHandler($event) {
@@ -170449,7 +170330,7 @@ var IgxChipComponent = class _IgxChipComponent {
         }
         if (rf & 2) {
           \u0275\u0275attribute("id", ctx.id)("role", ctx.role)("tabIndex", ctx.tabIndex)("aria-selected", ctx.selected);
-          \u0275\u0275classProp("igx-chip--disabled", ctx.disabled)("igx-chip", ctx.defaultClass)("igx-chip--primary", ctx.isPrimary)("igx-chip--info", ctx.isInfo)("igx-chip--success", ctx.isSuccess)("igx-chip--warning", ctx.isWarning)("igx-chip--danger", ctx.isDanger);
+          \u0275\u0275classProp("igx-chip--outlined", ctx.outlined)("igx-chip--disabled", ctx.disabled)("igx-chip", ctx.defaultClass)("igx-chip--primary", ctx.isPrimary)("igx-chip--info", ctx.isInfo)("igx-chip--success", ctx.isSuccess)("igx-chip--warning", ctx.isWarning)("igx-chip--danger", ctx.isDanger);
         }
       },
       inputs: {
@@ -170462,6 +170343,7 @@ var IgxChipComponent = class _IgxChipComponent {
         hideBaseOnDrag: [2, "hideBaseOnDrag", "hideBaseOnDrag", booleanAttribute],
         removable: [2, "removable", "removable", booleanAttribute],
         removeIcon: "removeIcon",
+        outlined: [2, "outlined", "outlined", booleanAttribute],
         selectable: [2, "selectable", "selectable", booleanAttribute],
         selectIcon: "selectIcon",
         class: "class",
@@ -170536,7 +170418,7 @@ var IgxChipComponent = class _IgxChipComponent {
         }
       },
       dependencies: [IgxDropDirective, IgxDragDirective, NgClass, NgTemplateOutlet, IgxIconComponent],
-      styles: ["@layer ig.base{.igx-chip__end,.igx-chip__start{display:flex;align-items:center;position:relative}.igx-chip__end:empty,.igx-chip__start:empty{display:none}.igx-chip{--%NS%is-large: clamp(0, (var(--%NS%component-size, 1) + 1) - var(--%NS%ig-size-large, 3), 1);--%NS%is-medium: min( clamp(0, (var(--%NS%component-size, 1) + 1) - var(--%NS%ig-size-medium, 2), 1), clamp(0, var(--%NS%ig-size-large, 3) - var(--%NS%component-size, 1), 1) );--%NS%is-small: clamp(0, var(--%NS%ig-size-medium) - var(--%NS%component-size, 1), 1);--%NS%component-size: var(--%NS%ig-size, var(--%NS%default-size));--%NS%chip-size: var(--%NS%component-size);--%NS%affix-margin: calc(max(var(--%NS%is-large, 1) * max(.5rem, -1 * .5rem), var(--%NS%is-medium, 1) * max(.25rem, -1 * .25rem), var(--%NS%is-small, 1) * max(0rem, -1 * 0rem))*-1) ;position:relative;display:inline-flex;flex-shrink:0;min-width:-moz-max-content;min-width:max-content;touch-action:none;outline:none}.igx-chip:focus .igx-chip__item{outline-style:none;color:var(--%NS%focus-text-color);background:var(--%NS%focus-background);border-color:var(--%NS%focus-border-color)}.igx-chip:focus .igx-chip__item--selected{color:var(--%NS%focus-selected-text-color);background:var(--%NS%focus-selected-background);border-color:var(--%NS%focus-selected-border-color)}.igx-chip:hover .igx-chip__item{color:var(--%NS%hover-text-color);background:var(--%NS%hover-background);border-color:var(--%NS%hover-border-color)}.igx-chip:hover .igx-chip__item--selected{color:var(--%NS%hover-selected-text-color);background:var(--%NS%hover-selected-background);border-color:var(--%NS%hover-selected-border-color)}.igx-chip__item{font-family:var(--%NS%ig-body-2-font-family, var(--%NS%ig-font-family));font-size:var(--%NS%ig-body-2-font-size);font-weight:var(--%NS%ig-body-2-font-weight);font-style:var(--%NS%ig-body-2-font-style);line-height:var(--%NS%ig-body-2-line-height);letter-spacing:var(--%NS%ig-body-2-letter-spacing);text-transform:var(--%NS%ig-body-2-text-transform);margin-top:var(--%NS%ig-body-2-margin-top);margin-bottom:var(--%NS%ig-body-2-margin-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:auto;align-items:center;justify-content:center;text-align:center;height:var(--%NS%size);padding-inline:max(var(--%NS%is-large, 1)*max(.75rem,-1 * .75rem)*var(--%NS%ig-spacing-inline-large, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem)*var(--%NS%ig-spacing-inline-medium, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-small, 1)*max(.125rem,-1 * .125rem)*var(--%NS%ig-spacing-inline-small, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))));color:var(--%NS%text-color);background:var(--%NS%background);border:.0625rem solid var(--%NS%border-color);border-radius:var(--%NS%border-radius);-webkit-user-select:none;-moz-user-select:none;user-select:none;overflow:hidden;cursor:pointer;filter:opacity(1)}.igx-chip__item igx-avatar{--%NS%dimension: max(var(--%NS%is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--%NS%is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem));display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--%NS%dimension)/2);max-height:100%;width:var(--%NS%dimension);max-width:var(--%NS%dimension);height:var(--%NS%dimension)}.igx-chip__item igx-icon{--%NS%component-size: var(--%NS%chip-size)}.igx-chip__item igx-circular-bar{--%NS%igx-circular-bar-diameter: max(var(--%NS%is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--%NS%is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem))}.igx-chip__item igx-prefix,.igx-chip__item [igxPrefix],.igx-chip__item igx-suffix,.igx-chip__item [igxSuffix]{display:inline-flex;vertical-align:middle;max-width:32ch}.igx-chip__item igx-prefix>igx-icon,.igx-chip__item [igxPrefix]>igx-icon,.igx-chip__item igx-suffix>igx-icon,.igx-chip__item [igxSuffix]>igx-icon{display:block}.igx-chip__start{gap:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__start>igx-avatar:first-child,.igx-chip__start>igx-circular-bar:first-child{margin-inline-start:var(--%NS%affix-margin)}.igx-chip__start [igxPrefix]:first-of-type igx-avatar,.igx-chip__start [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__start igx-prefix:first-of-type igx-avatar,.igx-chip__start igx-prefix:first-of-type igx-circular-bar{margin-inline-start:var(--%NS%affix-margin)}.igx-chip__end{gap:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__end>igx-avatar:last-child,.igx-chip__end>igx-circular-bar:last-child{margin-inline-end:var(--%NS%affix-margin)}.igx-chip__end [igxPrefix]:first-of-type igx-avatar,.igx-chip__end [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__end igx-prefix:first-of-type igx-avatar,.igx-chip__end igx-prefix:first-of-type igx-circular-bar{margin-inline-end:var(--%NS%affix-margin)}.igx-chip__item--selected{color:var(--%NS%selected-text-color);background:var(--%NS%selected-background);border-color:var(--%NS%selected-border-color)}.igx-chip--primary .igx-chip__item{color:var(--%NS%ig-primary-500-contrast);background:var(--%NS%ig-primary-500);border-color:var(--%NS%ig-primary-500)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-800-contrast);background:var(--%NS%ig-primary-800);border-color:var(--%NS%ig-primary-800)}.igx-chip--%NS%primary:hover .igx-chip__item{color:var(--%NS%ig-primary-600-contrast);background:var(--%NS%ig-primary-600);border-color:var(--%NS%ig-primary-600)}.igx-chip--info .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500);border-color:var(--%NS%ig-info-500)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-800-contrast);background:var(--%NS%ig-info-800);border-color:var(--%NS%ig-info-800)}.igx-chip--%NS%info:hover .igx-chip__item{color:var(--%NS%ig-info-600-contrast);background:var(--%NS%ig-info-600);border-color:var(--%NS%ig-info-600)}.igx-chip--success .igx-chip__item{color:var(--%NS%ig-success-500-contrast);background:var(--%NS%ig-success-500);border-color:var(--%NS%ig-success-500)}.igx-chip--%NS%success:focus .igx-chip__item{color:var(--%NS%ig-success-800-contrast);background:var(--%NS%ig-success-800);border-color:var(--%NS%ig-success-800)}.igx-chip--%NS%success:hover .igx-chip__item{color:var(--%NS%ig-success-600-contrast);background:var(--%NS%ig-success-600);border-color:var(--%NS%ig-success-600)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-warn-900-contrast);background:var(--%NS%ig-warn-500);border-color:var(--%NS%ig-warn-500)}.igx-chip--%NS%warning:focus .igx-chip__item{color:var(--%NS%ig-warn-800-contrast);background:var(--%NS%ig-warn-800);border-color:var(--%NS%ig-warn-800)}.igx-chip--%NS%warning:hover .igx-chip__item{color:var(--%NS%ig-warn-600-contrast);background:var(--%NS%ig-warn-600);border-color:var(--%NS%ig-warn-600)}.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-500-contrast);background:var(--%NS%ig-error-500);border-color:var(--%NS%ig-error-500)}.igx-chip--%NS%danger:focus .igx-chip__item{color:var(--%NS%ig-error-800-contrast);background:var(--%NS%ig-error-800);border-color:var(--%NS%ig-error-800)}.igx-chip--%NS%danger:hover .igx-chip__item{color:var(--%NS%ig-error-600-contrast);background:var(--%NS%ig-error-600);border-color:var(--%NS%ig-error-600)}.igx-chip__content{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-inline:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem)*var(--%NS%ig-spacing-inline-large, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem)*var(--%NS%ig-spacing-inline-medium, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem)*var(--%NS%ig-spacing-inline-small, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))));max-width:32ch}.igx-chip__content:empty{display:none}.igx-chip__select{display:inline-flex;align-items:center;max-width:1.5rem;opacity:1;z-index:1;transition:max-width .12s cubic-bezier(.455,.03,.515,.955),opacity .12s cubic-bezier(.455,.03,.515,.955) .06s;transition-behavior:allow-discrete}@starting-style{.igx-chip__select{max-width:0;opacity:0}}.igx-chip__remove{display:inline-flex;color:var(--%NS%remove-icon-color, currentColor)}.igx-chip__remove:empty{display:none}.igx-chip__remove:focus igx-icon{color:var(--%NS%remove-icon-color-focus)}.igx-chip__ghost{position:absolute;box-shadow:var(--%NS%ghost-elevation);overflow:hidden;color:var(--%NS%focus-text-color);height:var(--%NS%size)!important;background:var(--%NS%ghost-background);z-index:10}.igx-chip__ghost:hover,.igx-chip__ghost:focus{background:var(--%NS%ghost-background)}.igx-chip--disabled{cursor:default;pointer-events:none}.igx-chip--disabled .igx-chip__end:has(.igx-chip__remove:only-child){display:none}.igx-chip--disabled .igx-chip__item{color:var(--%NS%disabled-text-color);background:var(--%NS%disabled-background);border-color:var(--%NS%disabled-border-color)}}@layer ig.bootstrap{@container style(--%NS%ig-theme: bootstrap){.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .25rem var(--%NS%focus-outline-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .25rem var(--%NS%focus-selected-outline-color)}.igx-chip--primary .igx-chip__item{color:var(--%NS%ig-primary-600-contrast)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-500-contrast);background:var(--%NS%ig-primary-500);border-color:var(--%NS%ig-primary-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-primary-500) h s l/.38)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500);border-color:var(--%NS%ig-info-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-info-500) h s l/.38)}.igx-chip--success .igx-chip__item{color:var(--%NS%ig-success-600-contrast)}.igx-chip--%NS%success:focus .igx-chip__item{color:var(--%NS%ig-success-600-contrast);background:var(--%NS%ig-success-500);border-color:var(--%NS%ig-success-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-success-500) h s l/.38)}.igx-chip--%NS%warning:focus .igx-chip__item{color:var(--%NS%ig-warn-900-contrast);background:var(--%NS%ig-warn-500);border-color:var(--%NS%ig-warn-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-warn-500) h s l/.38)}.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-600-contrast)}.igx-chip--%NS%danger:focus .igx-chip__item{background:var(--%NS%ig-error-500);border-color:var(--%NS%ig-error-500);color:var(--%NS%ig-error-600-contrast);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-error-500) h s l/.38)}.igx-chip--disabled .igx-chip__item{color:var(--%NS%disabled-text-color)}}}@layer ig.indigo{@container style(--%NS%ig-theme: indigo){.igx-chip__item{--%NS%ig-icon-size: max(var(--%NS%is-large, 1) * max(1rem, -1 * 1rem), var(--%NS%is-medium, 1) * max(.875rem, -1 * .875rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem));--%NS%affix-margin: calc(max(var(--%NS%is-large, 1) * max(.25rem, -1 * .25rem), var(--%NS%is-medium, 1) * max(.1875rem, -1 * .1875rem), var(--%NS%is-small, 1) * max(.0625rem, -1 * .0625rem))*-1) ;padding-inline:max(var(--%NS%is-large, 1) * max(.4375rem,-1 * .4375rem),var(--%NS%is-medium, 1) * max(.3125rem,-1 * .3125rem),var(--%NS%is-small, 1) * max(.1875rem,-1 * .1875rem))}.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%focus-outline-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .1875rem var(--%NS%focus-selected-outline-color)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-900-contrast);background:var(--%NS%ig-primary-500);border-color:var(--%NS%ig-primary-500);box-shadow:0 0 0 .1875rem hsl(from var(--%NS%ig-primary-400) h s l/.5)}.igx-chip--%NS%primary:hover .igx-chip__item{color:var(--%NS%ig-primary-900-contrast);background:var(--%NS%ig-primary-400);border-color:var(--%NS%ig-primary-400)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500);border-color:var(--%NS%ig-info-500);box-shadow:0 0 0 .1875rem var(--%NS%ig-info-100)}.igx-chip--%NS%info:hover .igx-chip__item{color:var(--%NS%ig-info-400-contrast);background:var(--%NS%ig-info-400);border-color:var(--%NS%ig-info-400)}.igx-chip--success .igx-chip__item{color:var(--%NS%ig-success-900-contrast);background:var(--%NS%ig-success-800);border-color:var(--%NS%ig-success-800)}.igx-chip--%NS%success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-success-200)}.igx-chip--%NS%success:hover .igx-chip__item{background:var(--%NS%ig-success-700);border-color:var(--%NS%ig-success-700)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-900)}.igx-chip--%NS%warning:focus .igx-chip__item{background:var(--%NS%ig-warn-500);border-color:var(--%NS%ig-warn-500);box-shadow:0 0 0 .1875rem var(--%NS%ig-warn-100)}.igx-chip--%NS%warning:hover .igx-chip__item{background:var(--%NS%ig-warn-400);border-color:var(--%NS%ig-warn-400)}.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-900-contrast);background:var(--%NS%ig-error-600);border-color:var(--%NS%ig-error-600)}.igx-chip--%NS%danger:focus .igx-chip__item{color:var(--%NS%ig-error-900-contrast);box-shadow:0 0 0 .1875rem var(--%NS%ig-error-100)}.igx-chip--%NS%danger:hover .igx-chip__item{background:var(--%NS%ig-error-500);border-color:var(--%NS%ig-error-500)}.igx-chip--disabled .igx-chip__item--selected,.igx-chip--disabled.igx-chip--primary .igx-chip__item{background:hsl(from var(--%NS%ig-primary-400) h s l/.5);color:hsl(from var(--%NS%ig-primary-900-contrast) h s l/.4);border-color:#0000}.igx-chip--disabled.igx-chip--info .igx-chip__item{color:var(--%NS%ig-info-900-contrast);background:var(--%NS%ig-info-500);border-color:var(--%NS%ig-info-500);opacity:.4}.igx-chip--disabled.igx-chip--success .igx-chip__item{opacity:.4}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-900);background:var(--%NS%ig-warn-500);border-color:var(--%NS%ig-warn-500);opacity:.4}.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-900-contrast);background:var(--%NS%ig-error-600);border-color:var(--%NS%ig-error-600);opacity:.4}}}@layer ig.fluent{@container style(--%NS%ig-theme: fluent){.igx-chip__item{font-family:var(--%NS%ig-subtitle-2-font-family, var(--%NS%ig-font-family));font-size:var(--%NS%ig-subtitle-2-font-size);font-weight:var(--%NS%ig-subtitle-2-font-weight);font-style:var(--%NS%ig-subtitle-2-font-style);line-height:var(--%NS%ig-subtitle-2-line-height);letter-spacing:var(--%NS%ig-subtitle-2-letter-spacing);text-transform:var(--%NS%ig-subtitle-2-text-transform);margin-top:var(--%NS%ig-subtitle-2-margin-top);margin-bottom:var(--%NS%ig-subtitle-2-margin-bottom)}}}@layer ig.indigo{@container style(--%NS%ig-theme: indigo) and style(--%NS%ig-theme-variant: dark){.igx-chip--%NS%info:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-info-800)}.igx-chip--%NS%success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-success-900)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-50)}.igx-chip--%NS%warning:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-warn-900)}.igx-chip--%NS%danger:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-error-900)}.igx-chip--disabled .igx-chip__item--selected,.igx-chip--disabled.igx-chip--primary .igx-chip__item{color:hsl(from var(--%NS%ig-primary-900-contrast) h s l/.2)}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-50)}}}\n"],
+      styles: ["@layer ig.base{.igx-chip__end,.igx-chip__start{display:flex;align-items:center;position:relative}.igx-chip__end:empty,.igx-chip__start:empty{display:none}.igx-chip{--%NS%is-large: clamp(0, (var(--%NS%component-size, 1) + 1) - var(--%NS%ig-size-large, 3), 1);--%NS%is-medium: min( clamp(0, (var(--%NS%component-size, 1) + 1) - var(--%NS%ig-size-medium, 2), 1), clamp(0, var(--%NS%ig-size-large, 3) - var(--%NS%component-size, 1), 1) );--%NS%is-small: clamp(0, var(--%NS%ig-size-medium) - var(--%NS%component-size, 1), 1);--%NS%component-size: var(--%NS%ig-size, var(--%NS%default-size));--%NS%chip-size: var(--%NS%component-size);--%NS%affix-margin: calc(max(var(--%NS%is-large, 1) * max(.5rem, -1 * .5rem), var(--%NS%is-medium, 1) * max(.25rem, -1 * .25rem), var(--%NS%is-small, 1) * max(0rem, -1 * 0rem))*-1) ;position:relative;display:inline-flex;flex-shrink:0;min-width:-moz-max-content;min-width:max-content;touch-action:none;outline:none}.igx-chip:focus .igx-chip__item{outline-style:none;color:var(--%NS%focus-text-color);background:var(--%NS%focus-background)}.igx-chip:focus .igx-chip__item--selected{color:var(--%NS%focus-selected-text-color);background:var(--%NS%focus-selected-background)}.igx-chip:hover .igx-chip__item{color:var(--%NS%hover-text-color);background:var(--%NS%hover-background)}.igx-chip:hover .igx-chip__item--selected{color:var(--%NS%hover-selected-text-color);background:var(--%NS%hover-selected-background)}.igx-chip__item{font-family:var(--%NS%ig-body-2-font-family, var(--%NS%ig-font-family));font-size:var(--%NS%ig-body-2-font-size);font-weight:var(--%NS%ig-body-2-font-weight);font-style:var(--%NS%ig-body-2-font-style);line-height:var(--%NS%ig-body-2-line-height);letter-spacing:var(--%NS%ig-body-2-letter-spacing);text-transform:var(--%NS%ig-body-2-text-transform);margin-top:var(--%NS%ig-body-2-margin-top);margin-bottom:var(--%NS%ig-body-2-margin-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:auto;align-items:center;justify-content:center;text-align:center;height:var(--%NS%size);padding-inline:max(var(--%NS%is-large, 1)*max(.75rem,-1 * .75rem)*var(--%NS%ig-spacing-inline-large, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem)*var(--%NS%ig-spacing-inline-medium, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-small, 1)*max(.125rem,-1 * .125rem)*var(--%NS%ig-spacing-inline-small, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))));color:var(--%NS%text-color);background:var(--%NS%background);border-radius:var(--%NS%border-radius);-webkit-user-select:none;-moz-user-select:none;user-select:none;overflow:hidden;cursor:pointer;filter:opacity(1)}.igx-chip__item igx-avatar{--%NS%dimension: max(var(--%NS%is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--%NS%is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem));display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--%NS%dimension)/2);max-height:100%;width:var(--%NS%dimension);max-width:var(--%NS%dimension);height:var(--%NS%dimension)}.igx-chip__item igx-icon{--%NS%component-size: var(--%NS%chip-size)}.igx-chip__item igx-circular-bar{--%NS%igx-circular-bar-diameter: max(var(--%NS%is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--%NS%is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem))}.igx-chip__item igx-prefix,.igx-chip__item [igxPrefix],.igx-chip__item igx-suffix,.igx-chip__item [igxSuffix]{display:inline-flex;vertical-align:middle;max-width:32ch}.igx-chip__item igx-prefix>igx-icon,.igx-chip__item [igxPrefix]>igx-icon,.igx-chip__item igx-suffix>igx-icon,.igx-chip__item [igxSuffix]>igx-icon{display:block}.igx-chip__start{gap:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__start>igx-avatar:first-child,.igx-chip__start>igx-circular-bar:first-child{margin-inline-start:var(--%NS%affix-margin)}.igx-chip__start [igxPrefix]:first-of-type igx-avatar,.igx-chip__start [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__start igx-prefix:first-of-type igx-avatar,.igx-chip__start igx-prefix:first-of-type igx-circular-bar{margin-inline-start:var(--%NS%affix-margin)}.igx-chip__end{gap:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__end>igx-avatar:last-child,.igx-chip__end>igx-circular-bar:last-child{margin-inline-end:var(--%NS%affix-margin)}.igx-chip__end [igxPrefix]:first-of-type igx-avatar,.igx-chip__end [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__end igx-prefix:first-of-type igx-avatar,.igx-chip__end igx-prefix:first-of-type igx-circular-bar{margin-inline-end:var(--%NS%affix-margin)}.igx-chip__item--selected{color:var(--%NS%selected-text-color);background:var(--%NS%selected-background)}.igx-chip--primary .igx-chip__item{color:var(--%NS%ig-primary-500-contrast);background:var(--%NS%ig-primary-500)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-800-contrast);background:var(--%NS%ig-primary-800)}.igx-chip--%NS%primary:hover .igx-chip__item{color:var(--%NS%ig-primary-600-contrast);background:var(--%NS%ig-primary-600)}.igx-chip--info .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-800-contrast);background:var(--%NS%ig-info-800)}.igx-chip--%NS%info:hover .igx-chip__item{color:var(--%NS%ig-info-600-contrast);background:var(--%NS%ig-info-600)}.igx-chip--success .igx-chip__item{color:var(--%NS%ig-success-500-contrast);background:var(--%NS%ig-success-500)}.igx-chip--%NS%success:focus .igx-chip__item{color:var(--%NS%ig-success-800-contrast);background:var(--%NS%ig-success-800)}.igx-chip--%NS%success:hover .igx-chip__item{color:var(--%NS%ig-success-600-contrast);background:var(--%NS%ig-success-600)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-warn-900-contrast);background:var(--%NS%ig-warn-500)}.igx-chip--%NS%warning:focus .igx-chip__item{color:var(--%NS%ig-warn-800-contrast);background:var(--%NS%ig-warn-800)}.igx-chip--%NS%warning:hover .igx-chip__item{color:var(--%NS%ig-warn-600-contrast);background:var(--%NS%ig-warn-600)}.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-500-contrast);background:var(--%NS%ig-error-500)}.igx-chip--%NS%danger:focus .igx-chip__item{color:var(--%NS%ig-error-800-contrast);background:var(--%NS%ig-error-800)}.igx-chip--%NS%danger:hover .igx-chip__item{color:var(--%NS%ig-error-600-contrast);background:var(--%NS%ig-error-600)}.igx-chip--disabled.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-gray-500);background:var(--%NS%ig-gray-200)}.igx-chip--outlined .igx-chip__item{background:var(--%NS%outlined-background);color:var(--%NS%outlined-text-color);border:.0625rem solid var(--%NS%border-color)}.igx-chip--outlined .igx-chip__item--selected{background:var(--%NS%selected-outlined-background);color:var(--%NS%selected-outlined-text-color);border:.0625rem solid var(--%NS%selected-border-color)}.igx-chip--%NS%outlined:focus .igx-chip__item{color:var(--%NS%focus-outlined-text-color);background:var(--%NS%focus-outlined-background);border:.0625rem solid var(--%NS%focus-border-color)}.igx-chip--%NS%outlined:focus .igx-chip__item--selected{color:var(--%NS%focus-selected-outlined-text-color);background:var(--%NS%focus-selected-outlined-background);border:.0625rem solid var(--%NS%focus-selected-border-color)}.igx-chip--%NS%outlined:hover .igx-chip__item{color:var(--%NS%hover-outlined-text-color);background:var(--%NS%hover-outlined-background);border:.0625rem solid var(--%NS%hover-border-color)}.igx-chip--%NS%outlined:hover .igx-chip__item--selected{color:var(--%NS%hover-selected-outlined-text-color);background:var(--%NS%hover-selected-outlined-background);border:.0625rem solid var(--%NS%hover-selected-border-color)}.igx-chip--primary.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-primary-100-contrast);border-color:var(--%NS%ig-primary-800)}.igx-chip--primary.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-primary-800) h s l/.3)}.igx-chip--primary.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-primary-600) h s l/.16)}.igx-chip--info.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-info-100-contrast);border-color:var(--%NS%ig-info-800)}.igx-chip--info.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-info-800) h s l/.3)}.igx-chip--info.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-info-600) h s l/.16)}.igx-chip--success.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-success-100-contrast);border-color:var(--%NS%ig-success-800)}.igx-chip--success.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-success-800) h s l/.3)}.igx-chip--success.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-success-600) h s l/.16)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-warn-900-contrast);border-color:var(--%NS%ig-warn-800)}.igx-chip--warning.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-warn-800) h s l/.3)}.igx-chip--warning.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-warn-600) h s l/.16)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-error-100-contrast);border-color:var(--%NS%ig-error-800)}.igx-chip--danger.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-error-800) h s l/.3)}.igx-chip--danger.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-error-600) h s l/.16)}.igx-chip__content{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-inline:max(var(--%NS%is-large, 1)*max(.5rem,-1 * .5rem)*var(--%NS%ig-spacing-inline-large, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-medium, 1)*max(.375rem,-1 * .375rem)*var(--%NS%ig-spacing-inline-medium, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))),var(--%NS%is-small, 1)*max(.1875rem,-1 * .1875rem)*var(--%NS%ig-spacing-inline-small, var(--%NS%ig-spacing-inline, var(--%NS%ig-spacing))));max-width:32ch}.igx-chip__content:empty{display:none}.igx-chip__select{display:inline-flex;align-items:center;max-width:1.5rem;opacity:1;z-index:1;transition:max-width .12s cubic-bezier(.455,.03,.515,.955),opacity .12s cubic-bezier(.455,.03,.515,.955) .06s;transition-behavior:allow-discrete}@starting-style{.igx-chip__select{max-width:0;opacity:0}}.igx-chip__remove{display:inline-flex;color:var(--%NS%remove-icon-color, currentColor)}.igx-chip__remove:empty{display:none}.igx-chip__remove:focus igx-icon{color:var(--%NS%remove-icon-color-focus)}.igx-chip__ghost{position:absolute;box-shadow:var(--%NS%ghost-elevation);overflow:hidden;color:var(--%NS%focus-text-color);height:var(--%NS%size)!important;background:var(--%NS%ghost-background);z-index:10}.igx-chip__ghost:hover,.igx-chip__ghost:focus{background:var(--%NS%ghost-background)}.igx-chip--disabled{cursor:default;pointer-events:none}.igx-chip--disabled .igx-chip__end:has(.igx-chip__remove:only-child){display:none}.igx-chip--disabled .igx-chip__item{color:var(--%NS%disabled-text-color);background:var(--%NS%disabled-background)}.igx-chip--disabled .igx-chip__item--selected{color:var(--%NS%disabled-selected-text-color);background:var(--%NS%disabled-selected-background)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item{background:var(--%NS%disabled-outlined-background);color:var(--%NS%disabled-outlined-text-color);border:.0625rem solid var(--%NS%disabled-border-color)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item--selected{background:var(--%NS%disabled-selected-outlined-background);color:var(--%NS%disabled-selected-outlined-text-color);border:.0625rem solid var(--%NS%disabled-selected-border-color)}.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{background:hsl(from var(--%NS%ig-gray-200) h s l/.3);color:var(--%NS%ig-gray-500);border-color:hsl(from var(--%NS%ig-gray-500) h s l/.3)}}@layer ig.bootstrap{@container style(--%NS%ig-theme: bootstrap){.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .25rem var(--%NS%focus-shadow-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .25rem var(--%NS%focus-selected-shadow-color)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-500-contrast);background:var(--%NS%ig-primary-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-primary-500) h s l/.38)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-info-500) h s l/.38)}.igx-chip--%NS%success:focus .igx-chip__item{color:var(--%NS%ig-success-600-contrast);background:var(--%NS%ig-success-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-success-500) h s l/.38)}.igx-chip--%NS%warning:focus .igx-chip__item{color:var(--%NS%ig-warn-900-contrast);background:var(--%NS%ig-warn-500);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-warn-500) h s l/.38)}.igx-chip--%NS%danger:focus .igx-chip__item{background:var(--%NS%ig-error-500);color:var(--%NS%ig-error-600-contrast);box-shadow:0 0 0 .25rem hsl(from var(--%NS%ig-error-500) h s l/.38)}.igx-chip--primary.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-primary-600);color:var(--%NS%ig-primary-100-contrast)}.igx-chip--primary.igx-chip--%NS%outlined:focus .igx-chip__item{background:#0000}.igx-chip--primary.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-primary-600) h s l/.3)}.igx-chip--info.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-info-900);color:var(--%NS%ig-info-900-contrast)}.igx-chip--info.igx-chip--%NS%outlined:focus .igx-chip__item{background:#0000}.igx-chip--info.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-info-600) h s l/.3)}.igx-chip--success.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-success-600);color:var(--%NS%ig-success-100-contrast)}.igx-chip--success.igx-chip--%NS%outlined:focus .igx-chip__item{background:#0000}.igx-chip--success.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-success-600) h s l/.3)}.igx-chip--warning.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-warn-900)}.igx-chip--warning.igx-chip--%NS%outlined:focus .igx-chip__item{background:#0000}.igx-chip--warning.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-warn-600) h s l/.3)}.igx-chip--danger.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-error-600);color:var(--%NS%ig-error-100-contrast)}.igx-chip--danger.igx-chip--%NS%outlined:focus .igx-chip__item{background:#0000}.igx-chip--danger.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-error-600) h s l/.3)}}}@layer ig.indigo{@container style(--%NS%ig-theme: indigo){.igx-chip__item{--%NS%ig-icon-size: max(var(--%NS%is-large, 1) * max(1rem, -1 * 1rem), var(--%NS%is-medium, 1) * max(.875rem, -1 * .875rem), var(--%NS%is-small, 1) * max(.875rem, -1 * .875rem));--%NS%affix-margin: calc(max(var(--%NS%is-large, 1) * max(.25rem, -1 * .25rem), var(--%NS%is-medium, 1) * max(.1875rem, -1 * .1875rem), var(--%NS%is-small, 1) * max(.0625rem, -1 * .0625rem))*-1) ;padding-inline:max(var(--%NS%is-large, 1) * max(.4375rem,-1 * .4375rem),var(--%NS%is-medium, 1) * max(.3125rem,-1 * .3125rem),var(--%NS%is-small, 1) * max(.1875rem,-1 * .1875rem))}.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%focus-shadow-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .1875rem var(--%NS%focus-selected-shadow-color)}.igx-chip--%NS%primary:focus .igx-chip__item{color:var(--%NS%ig-primary-900-contrast);background:var(--%NS%ig-primary-500);box-shadow:0 0 0 .1875rem hsl(from var(--%NS%ig-primary-400) h s l/.5)}.igx-chip--%NS%primary:hover .igx-chip__item{color:var(--%NS%ig-primary-900-contrast);background:var(--%NS%ig-primary-400)}.igx-chip--%NS%info:focus .igx-chip__item{color:var(--%NS%ig-info-500-contrast);background:var(--%NS%ig-info-500);box-shadow:0 0 0 .1875rem var(--%NS%ig-info-100)}.igx-chip--%NS%info:hover .igx-chip__item{color:var(--%NS%ig-info-400-contrast);background:var(--%NS%ig-info-400)}.igx-chip--success .igx-chip__item{color:var(--%NS%ig-success-900-contrast);background:var(--%NS%ig-success-800)}.igx-chip--%NS%success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-success-200)}.igx-chip--%NS%success:hover .igx-chip__item{background:var(--%NS%ig-success-700)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-900)}.igx-chip--%NS%warning:focus .igx-chip__item{background:var(--%NS%ig-warn-500);box-shadow:0 0 0 .1875rem var(--%NS%ig-warn-100)}.igx-chip--%NS%warning:hover .igx-chip__item{background:var(--%NS%ig-warn-400)}.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-900-contrast);background:var(--%NS%ig-error-600)}.igx-chip--%NS%danger:focus .igx-chip__item{color:var(--%NS%ig-error-900-contrast);box-shadow:0 0 0 .1875rem var(--%NS%ig-error-100)}.igx-chip--%NS%danger:hover .igx-chip__item{background:var(--%NS%ig-error-500)}.igx-chip--disabled.igx-chip--primary .igx-chip__item{background:hsl(from var(--%NS%ig-primary-400) h s l/.5);color:hsl(from var(--%NS%ig-primary-900-contrast) h s l/.4)}.igx-chip--disabled.igx-chip--info .igx-chip__item{color:var(--%NS%ig-info-900-contrast);background:var(--%NS%ig-info-500);opacity:.4}.igx-chip--disabled.igx-chip--success .igx-chip__item{opacity:.4}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-900);background:var(--%NS%ig-warn-500);opacity:.4}.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--%NS%ig-error-900-contrast);background:var(--%NS%ig-error-600);opacity:.4}.igx-chip--primary.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-gray-900);border-color:var(--%NS%ig-primary-400)}.igx-chip--primary.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-primary-400) h s l/.3)}.igx-chip--info.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-gray-900);border-color:var(--%NS%ig-info-500)}.igx-chip--info.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-info-400) h s l/.3)}.igx-chip--success.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-gray-900);border-color:var(--%NS%ig-success-700)}.igx-chip--success.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-success-700) h s l/.3)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-gray-900);border-color:var(--%NS%ig-warn-600)}.igx-chip--warning.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-warn-400) h s l/.3)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--%NS%ig-gray-900);border-color:var(--%NS%ig-error-500)}.igx-chip--danger.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-error-500) h s l/.3)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item--selected,.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{opacity:.4}}}@layer ig.fluent{@container style(--%NS%ig-theme: fluent){.igx-chip__item{font-family:var(--%NS%ig-subtitle-2-font-family, var(--%NS%ig-font-family));font-size:var(--%NS%ig-subtitle-2-font-size);font-weight:var(--%NS%ig-subtitle-2-font-weight);font-style:var(--%NS%ig-subtitle-2-font-style);line-height:var(--%NS%ig-subtitle-2-line-height);letter-spacing:var(--%NS%ig-subtitle-2-letter-spacing);text-transform:var(--%NS%ig-subtitle-2-text-transform);margin-top:var(--%NS%ig-subtitle-2-margin-top);margin-bottom:var(--%NS%ig-subtitle-2-margin-bottom)}.igx-chip--primary.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-primary-600)}.igx-chip--primary.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-primary-800) h s l/.3)}.igx-chip--primary.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-primary-600) h s l/.16)}.igx-chip--info.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-info-600);color:var(--%NS%ig-info-100-contrast)}.igx-chip--info.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-info-800) h s l/.3)}.igx-chip--info.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-info-600) h s l/.16)}.igx-chip--success.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-success-600)}.igx-chip--success.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-success-800) h s l/.3)}.igx-chip--success.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-success-600) h s l/.16)}.igx-chip--warning.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-warn-600);color:var(--%NS%ig-warn-100-contrast)}.igx-chip--warning.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-warn-800) h s l/.3)}.igx-chip--warning.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-warn-600) h s l/.16)}.igx-chip--danger.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--%NS%ig-error-600)}.igx-chip--danger.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-error-800) h s l/.3)}.igx-chip--danger.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-error-600) h s l/.16)}}}@layer ig.material{@container style(--%NS%ig-theme: material) and style(--%NS%ig-theme-variant: dark){.igx-chip--primary.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-primary-900-contrast);border-color:var(--%NS%ig-primary-200)}.igx-chip--info.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-info-500-contrast);border-color:var(--%NS%ig-info-200)}.igx-chip--success.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-success-900-contrast);border-color:var(--%NS%ig-success-300)}.igx-chip--warning.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-gray-100-contrast);border-color:var(--%NS%ig-warn-300)}.igx-chip--danger.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-error-900-contrast);border-color:var(--%NS%ig-error-300)}}}@layer ig.bootstrap{@container style(--%NS%ig-theme: bootstrap) and style(--%NS%ig-theme-variant: dark){.igx-chip--primary.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-primary-600-contrast);border-color:var(--%NS%ig-primary-300)}.igx-chip--info.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-gray-100-contrast);border-color:var(--%NS%ig-info-600)}.igx-chip--success.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-success-600-contrast);border-color:var(--%NS%ig-success-200)}.igx-chip--warning.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-gray-100-contrast);border-color:var(--%NS%ig-warn-500)}.igx-chip--danger.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-error-600-contrast);border-color:var(--%NS%ig-error-400)}}}@layer ig.fluent{@container style(--%NS%ig-theme: fluent) and style(--%NS%ig-theme-variant: dark){.igx-chip--primary.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-primary-600-contrast);border-color:var(--%NS%ig-primary-200)}.igx-chip--primary.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-primary-800) h s l/.5)}.igx-chip--primary.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-primary-600) h s l/.2)}.igx-chip--info.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-info-500-contrast);border-color:var(--%NS%ig-info-200)}.igx-chip--info.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-info-800) h s l/.5)}.igx-chip--info.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-info-600) h s l/.2)}.igx-chip--success.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-success-600-contrast);border-color:var(--%NS%ig-success-100)}.igx-chip--success.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-success-800) h s l/.5)}.igx-chip--success.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-success-600) h s l/.2)}.igx-chip--warning.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-warn-500-contrast);border-color:var(--%NS%ig-warn-200)}.igx-chip--warning.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-warn-800) h s l/.5)}.igx-chip--warning.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-warn-600) h s l/.2)}.igx-chip--danger.igx-chip--%NS%outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--%NS%ig-error-600-contrast);border-color:var(--%NS%ig-error-50)}.igx-chip--danger.igx-chip--%NS%outlined:focus .igx-chip__item{background:hsl(from var(--%NS%ig-error-800) h s l/.5)}.igx-chip--danger.igx-chip--%NS%outlined:hover .igx-chip__item{background:hsl(from var(--%NS%ig-error-600) h s l/.2)}}}@layer ig.indigo{@container style(--%NS%ig-theme: indigo) and style(--%NS%ig-theme-variant: dark){.igx-chip--%NS%info:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-info-800)}.igx-chip--%NS%success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-success-900)}.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-50)}.igx-chip--%NS%warning:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-warn-900)}.igx-chip--%NS%danger:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--%NS%ig-error-900)}.igx-chip--disabled.igx-chip--primary .igx-chip__item{color:hsl(from var(--%NS%ig-primary-900-contrast) h s l/.2)}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--%NS%ig-gray-50)}.igx-chip--primary.igx-chip--outlined .igx-chip__item{color:var(--%NS%ig-primary-900-contrast)}.igx-chip--info.igx-chip--outlined .igx-chip__item{color:var(--%NS%ig-info-900-contrast);border-color:var(--%NS%ig-info-300)}.igx-chip--success.igx-chip--outlined .igx-chip__item{color:var(--%NS%ig-success-900-contrast);border-color:var(--%NS%ig-success-500)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{color:var(--%NS%ig-warn-900-contrast);border-color:var(--%NS%ig-warn-300)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{color:var(--%NS%ig-error-900-contrast);border-color:var(--%NS%ig-error-400)}.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item{color:var(--%NS%ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item{border-color:var(--%NS%ig-info-300);color:var(--%NS%ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item{border-color:var(--%NS%ig-success-500);color:var(--%NS%ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item{border-color:var(--%NS%ig-warn-300);color:var(--%NS%ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{border-color:var(--%NS%ig-error-400);color:var(--%NS%ig-gray-100-contrast)}}}\n"],
       encapsulation: 2,
       changeDetection: 1
     });
@@ -170617,7 +170499,7 @@ var IgxChipComponent = class _IgxChipComponent {
     ></igx-icon>
 </ng-template>
 `,
-      styles: ["@layer ig.base{.igx-chip__end,.igx-chip__start{display:flex;align-items:center;position:relative}.igx-chip__end:empty,.igx-chip__start:empty{display:none}.igx-chip{--is-large: clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-large, 3), 1);--is-medium: min( clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-medium, 2), 1), clamp(0, var(--ig-size-large, 3) - var(--component-size, 1), 1) );--is-small: clamp(0, var(--ig-size-medium) - var(--component-size, 1), 1);--component-size: var(--ig-size, var(--default-size));--chip-size: var(--component-size);--affix-margin: calc(max(var(--is-large, 1) * max(.5rem, -1 * .5rem), var(--is-medium, 1) * max(.25rem, -1 * .25rem), var(--is-small, 1) * max(0rem, -1 * 0rem))*-1) ;position:relative;display:inline-flex;flex-shrink:0;min-width:-moz-max-content;min-width:max-content;touch-action:none;outline:none}.igx-chip:focus .igx-chip__item{outline-style:none;color:var(--focus-text-color);background:var(--focus-background);border-color:var(--focus-border-color)}.igx-chip:focus .igx-chip__item--selected{color:var(--focus-selected-text-color);background:var(--focus-selected-background);border-color:var(--focus-selected-border-color)}.igx-chip:hover .igx-chip__item{color:var(--hover-text-color);background:var(--hover-background);border-color:var(--hover-border-color)}.igx-chip:hover .igx-chip__item--selected{color:var(--hover-selected-text-color);background:var(--hover-selected-background);border-color:var(--hover-selected-border-color)}.igx-chip__item{font-family:var(--ig-body-2-font-family, var(--ig-font-family));font-size:var(--ig-body-2-font-size);font-weight:var(--ig-body-2-font-weight);font-style:var(--ig-body-2-font-style);line-height:var(--ig-body-2-line-height);letter-spacing:var(--ig-body-2-letter-spacing);text-transform:var(--ig-body-2-text-transform);margin-top:var(--ig-body-2-margin-top);margin-bottom:var(--ig-body-2-margin-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:auto;align-items:center;justify-content:center;text-align:center;height:var(--size);padding-inline:max(var(--is-large, 1)*max(.75rem,-1 * .75rem)*var(--ig-spacing-inline-large, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-medium, 1)*max(.375rem,-1 * .375rem)*var(--ig-spacing-inline-medium, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-small, 1)*max(.125rem,-1 * .125rem)*var(--ig-spacing-inline-small, var(--ig-spacing-inline, var(--ig-spacing))));color:var(--text-color);background:var(--background);border:.0625rem solid var(--border-color);border-radius:var(--border-radius);-webkit-user-select:none;-moz-user-select:none;user-select:none;overflow:hidden;cursor:pointer;filter:opacity(1)}.igx-chip__item igx-avatar{--dimension: max(var(--is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--is-small, 1) * max(.875rem, -1 * .875rem));display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--dimension)/2);max-height:100%;width:var(--dimension);max-width:var(--dimension);height:var(--dimension)}.igx-chip__item igx-icon{--component-size: var(--chip-size)}.igx-chip__item igx-circular-bar{--igx-circular-bar-diameter: max(var(--is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--is-small, 1) * max(.875rem, -1 * .875rem))}.igx-chip__item igx-prefix,.igx-chip__item [igxPrefix],.igx-chip__item igx-suffix,.igx-chip__item [igxSuffix]{display:inline-flex;vertical-align:middle;max-width:32ch}.igx-chip__item igx-prefix>igx-icon,.igx-chip__item [igxPrefix]>igx-icon,.igx-chip__item igx-suffix>igx-icon,.igx-chip__item [igxSuffix]>igx-icon{display:block}.igx-chip__start{gap:max(var(--is-large, 1)*max(.5rem,-1 * .5rem),var(--is-medium, 1)*max(.375rem,-1 * .375rem),var(--is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__start>igx-avatar:first-child,.igx-chip__start>igx-circular-bar:first-child{margin-inline-start:var(--affix-margin)}.igx-chip__start [igxPrefix]:first-of-type igx-avatar,.igx-chip__start [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__start igx-prefix:first-of-type igx-avatar,.igx-chip__start igx-prefix:first-of-type igx-circular-bar{margin-inline-start:var(--affix-margin)}.igx-chip__end{gap:max(var(--is-large, 1)*max(.5rem,-1 * .5rem),var(--is-medium, 1)*max(.375rem,-1 * .375rem),var(--is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__end>igx-avatar:last-child,.igx-chip__end>igx-circular-bar:last-child{margin-inline-end:var(--affix-margin)}.igx-chip__end [igxPrefix]:first-of-type igx-avatar,.igx-chip__end [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__end igx-prefix:first-of-type igx-avatar,.igx-chip__end igx-prefix:first-of-type igx-circular-bar{margin-inline-end:var(--affix-margin)}.igx-chip__item--selected{color:var(--selected-text-color);background:var(--selected-background);border-color:var(--selected-border-color)}.igx-chip--primary .igx-chip__item{color:var(--ig-primary-500-contrast);background:var(--ig-primary-500);border-color:var(--ig-primary-500)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-800-contrast);background:var(--ig-primary-800);border-color:var(--ig-primary-800)}.igx-chip--primary:hover .igx-chip__item{color:var(--ig-primary-600-contrast);background:var(--ig-primary-600);border-color:var(--ig-primary-600)}.igx-chip--info .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500);border-color:var(--ig-info-500)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-800-contrast);background:var(--ig-info-800);border-color:var(--ig-info-800)}.igx-chip--info:hover .igx-chip__item{color:var(--ig-info-600-contrast);background:var(--ig-info-600);border-color:var(--ig-info-600)}.igx-chip--success .igx-chip__item{color:var(--ig-success-500-contrast);background:var(--ig-success-500);border-color:var(--ig-success-500)}.igx-chip--success:focus .igx-chip__item{color:var(--ig-success-800-contrast);background:var(--ig-success-800);border-color:var(--ig-success-800)}.igx-chip--success:hover .igx-chip__item{color:var(--ig-success-600-contrast);background:var(--ig-success-600);border-color:var(--ig-success-600)}.igx-chip--warning .igx-chip__item{color:var(--ig-warn-900-contrast);background:var(--ig-warn-500);border-color:var(--ig-warn-500)}.igx-chip--warning:focus .igx-chip__item{color:var(--ig-warn-800-contrast);background:var(--ig-warn-800);border-color:var(--ig-warn-800)}.igx-chip--warning:hover .igx-chip__item{color:var(--ig-warn-600-contrast);background:var(--ig-warn-600);border-color:var(--ig-warn-600)}.igx-chip--danger .igx-chip__item{color:var(--ig-error-500-contrast);background:var(--ig-error-500);border-color:var(--ig-error-500)}.igx-chip--danger:focus .igx-chip__item{color:var(--ig-error-800-contrast);background:var(--ig-error-800);border-color:var(--ig-error-800)}.igx-chip--danger:hover .igx-chip__item{color:var(--ig-error-600-contrast);background:var(--ig-error-600);border-color:var(--ig-error-600)}.igx-chip__content{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-inline:max(var(--is-large, 1)*max(.5rem,-1 * .5rem)*var(--ig-spacing-inline-large, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-medium, 1)*max(.375rem,-1 * .375rem)*var(--ig-spacing-inline-medium, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-small, 1)*max(.1875rem,-1 * .1875rem)*var(--ig-spacing-inline-small, var(--ig-spacing-inline, var(--ig-spacing))));max-width:32ch}.igx-chip__content:empty{display:none}.igx-chip__select{display:inline-flex;align-items:center;max-width:1.5rem;opacity:1;z-index:1;transition:max-width .12s cubic-bezier(.455,.03,.515,.955),opacity .12s cubic-bezier(.455,.03,.515,.955) .06s;transition-behavior:allow-discrete}@starting-style{.igx-chip__select{max-width:0;opacity:0}}.igx-chip__remove{display:inline-flex;color:var(--remove-icon-color, currentColor)}.igx-chip__remove:empty{display:none}.igx-chip__remove:focus igx-icon{color:var(--remove-icon-color-focus)}.igx-chip__ghost{position:absolute;box-shadow:var(--ghost-elevation);overflow:hidden;color:var(--focus-text-color);height:var(--size)!important;background:var(--ghost-background);z-index:10}.igx-chip__ghost:hover,.igx-chip__ghost:focus{background:var(--ghost-background)}.igx-chip--disabled{cursor:default;pointer-events:none}.igx-chip--disabled .igx-chip__end:has(.igx-chip__remove:only-child){display:none}.igx-chip--disabled .igx-chip__item{color:var(--disabled-text-color);background:var(--disabled-background);border-color:var(--disabled-border-color)}}@layer ig.bootstrap{@container style(--ig-theme: bootstrap){.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .25rem var(--focus-outline-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .25rem var(--focus-selected-outline-color)}.igx-chip--primary .igx-chip__item{color:var(--ig-primary-600-contrast)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-500-contrast);background:var(--ig-primary-500);border-color:var(--ig-primary-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-primary-500) h s l/.38)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500);border-color:var(--ig-info-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-info-500) h s l/.38)}.igx-chip--success .igx-chip__item{color:var(--ig-success-600-contrast)}.igx-chip--success:focus .igx-chip__item{color:var(--ig-success-600-contrast);background:var(--ig-success-500);border-color:var(--ig-success-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-success-500) h s l/.38)}.igx-chip--warning:focus .igx-chip__item{color:var(--ig-warn-900-contrast);background:var(--ig-warn-500);border-color:var(--ig-warn-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-warn-500) h s l/.38)}.igx-chip--danger .igx-chip__item{color:var(--ig-error-600-contrast)}.igx-chip--danger:focus .igx-chip__item{background:var(--ig-error-500);border-color:var(--ig-error-500);color:var(--ig-error-600-contrast);box-shadow:0 0 0 .25rem hsl(from var(--ig-error-500) h s l/.38)}.igx-chip--disabled .igx-chip__item{color:var(--disabled-text-color)}}}@layer ig.indigo{@container style(--ig-theme: indigo){.igx-chip__item{--ig-icon-size: max(var(--is-large, 1) * max(1rem, -1 * 1rem), var(--is-medium, 1) * max(.875rem, -1 * .875rem), var(--is-small, 1) * max(.875rem, -1 * .875rem));--affix-margin: calc(max(var(--is-large, 1) * max(.25rem, -1 * .25rem), var(--is-medium, 1) * max(.1875rem, -1 * .1875rem), var(--is-small, 1) * max(.0625rem, -1 * .0625rem))*-1) ;padding-inline:max(var(--is-large, 1) * max(.4375rem,-1 * .4375rem),var(--is-medium, 1) * max(.3125rem,-1 * .3125rem),var(--is-small, 1) * max(.1875rem,-1 * .1875rem))}.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--focus-outline-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .1875rem var(--focus-selected-outline-color)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-900-contrast);background:var(--ig-primary-500);border-color:var(--ig-primary-500);box-shadow:0 0 0 .1875rem hsl(from var(--ig-primary-400) h s l/.5)}.igx-chip--primary:hover .igx-chip__item{color:var(--ig-primary-900-contrast);background:var(--ig-primary-400);border-color:var(--ig-primary-400)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500);border-color:var(--ig-info-500);box-shadow:0 0 0 .1875rem var(--ig-info-100)}.igx-chip--info:hover .igx-chip__item{color:var(--ig-info-400-contrast);background:var(--ig-info-400);border-color:var(--ig-info-400)}.igx-chip--success .igx-chip__item{color:var(--ig-success-900-contrast);background:var(--ig-success-800);border-color:var(--ig-success-800)}.igx-chip--success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-success-200)}.igx-chip--success:hover .igx-chip__item{background:var(--ig-success-700);border-color:var(--ig-success-700)}.igx-chip--warning .igx-chip__item{color:var(--ig-gray-900)}.igx-chip--warning:focus .igx-chip__item{background:var(--ig-warn-500);border-color:var(--ig-warn-500);box-shadow:0 0 0 .1875rem var(--ig-warn-100)}.igx-chip--warning:hover .igx-chip__item{background:var(--ig-warn-400);border-color:var(--ig-warn-400)}.igx-chip--danger .igx-chip__item{color:var(--ig-error-900-contrast);background:var(--ig-error-600);border-color:var(--ig-error-600)}.igx-chip--danger:focus .igx-chip__item{color:var(--ig-error-900-contrast);box-shadow:0 0 0 .1875rem var(--ig-error-100)}.igx-chip--danger:hover .igx-chip__item{background:var(--ig-error-500);border-color:var(--ig-error-500)}.igx-chip--disabled .igx-chip__item--selected,.igx-chip--disabled.igx-chip--primary .igx-chip__item{background:hsl(from var(--ig-primary-400) h s l/.5);color:hsl(from var(--ig-primary-900-contrast) h s l/.4);border-color:#0000}.igx-chip--disabled.igx-chip--info .igx-chip__item{color:var(--ig-info-900-contrast);background:var(--ig-info-500);border-color:var(--ig-info-500);opacity:.4}.igx-chip--disabled.igx-chip--success .igx-chip__item{opacity:.4}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--ig-gray-900);background:var(--ig-warn-500);border-color:var(--ig-warn-500);opacity:.4}.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--ig-error-900-contrast);background:var(--ig-error-600);border-color:var(--ig-error-600);opacity:.4}}}@layer ig.fluent{@container style(--ig-theme: fluent){.igx-chip__item{font-family:var(--ig-subtitle-2-font-family, var(--ig-font-family));font-size:var(--ig-subtitle-2-font-size);font-weight:var(--ig-subtitle-2-font-weight);font-style:var(--ig-subtitle-2-font-style);line-height:var(--ig-subtitle-2-line-height);letter-spacing:var(--ig-subtitle-2-letter-spacing);text-transform:var(--ig-subtitle-2-text-transform);margin-top:var(--ig-subtitle-2-margin-top);margin-bottom:var(--ig-subtitle-2-margin-bottom)}}}@layer ig.indigo{@container style(--ig-theme: indigo) and style(--ig-theme-variant: dark){.igx-chip--info:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-info-800)}.igx-chip--success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-success-900)}.igx-chip--warning .igx-chip__item{color:var(--ig-gray-50)}.igx-chip--warning:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-warn-900)}.igx-chip--danger:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-error-900)}.igx-chip--disabled .igx-chip__item--selected,.igx-chip--disabled.igx-chip--primary .igx-chip__item{color:hsl(from var(--ig-primary-900-contrast) h s l/.2)}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--ig-gray-50)}}}\n"]
+      styles: ["@layer ig.base{.igx-chip__end,.igx-chip__start{display:flex;align-items:center;position:relative}.igx-chip__end:empty,.igx-chip__start:empty{display:none}.igx-chip{--is-large: clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-large, 3), 1);--is-medium: min( clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-medium, 2), 1), clamp(0, var(--ig-size-large, 3) - var(--component-size, 1), 1) );--is-small: clamp(0, var(--ig-size-medium) - var(--component-size, 1), 1);--component-size: var(--ig-size, var(--default-size));--chip-size: var(--component-size);--affix-margin: calc(max(var(--is-large, 1) * max(.5rem, -1 * .5rem), var(--is-medium, 1) * max(.25rem, -1 * .25rem), var(--is-small, 1) * max(0rem, -1 * 0rem))*-1) ;position:relative;display:inline-flex;flex-shrink:0;min-width:-moz-max-content;min-width:max-content;touch-action:none;outline:none}.igx-chip:focus .igx-chip__item{outline-style:none;color:var(--focus-text-color);background:var(--focus-background)}.igx-chip:focus .igx-chip__item--selected{color:var(--focus-selected-text-color);background:var(--focus-selected-background)}.igx-chip:hover .igx-chip__item{color:var(--hover-text-color);background:var(--hover-background)}.igx-chip:hover .igx-chip__item--selected{color:var(--hover-selected-text-color);background:var(--hover-selected-background)}.igx-chip__item{font-family:var(--ig-body-2-font-family, var(--ig-font-family));font-size:var(--ig-body-2-font-size);font-weight:var(--ig-body-2-font-weight);font-style:var(--ig-body-2-font-style);line-height:var(--ig-body-2-line-height);letter-spacing:var(--ig-body-2-letter-spacing);text-transform:var(--ig-body-2-text-transform);margin-top:var(--ig-body-2-margin-top);margin-bottom:var(--ig-body-2-margin-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:auto;align-items:center;justify-content:center;text-align:center;height:var(--size);padding-inline:max(var(--is-large, 1)*max(.75rem,-1 * .75rem)*var(--ig-spacing-inline-large, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-medium, 1)*max(.375rem,-1 * .375rem)*var(--ig-spacing-inline-medium, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-small, 1)*max(.125rem,-1 * .125rem)*var(--ig-spacing-inline-small, var(--ig-spacing-inline, var(--ig-spacing))));color:var(--text-color);background:var(--background);border-radius:var(--border-radius);-webkit-user-select:none;-moz-user-select:none;user-select:none;overflow:hidden;cursor:pointer;filter:opacity(1)}.igx-chip__item igx-avatar{--dimension: max(var(--is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--is-small, 1) * max(.875rem, -1 * .875rem));display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--dimension)/2);max-height:100%;width:var(--dimension);max-width:var(--dimension);height:var(--dimension)}.igx-chip__item igx-icon{--component-size: var(--chip-size)}.igx-chip__item igx-circular-bar{--igx-circular-bar-diameter: max(var(--is-large, 1) * max(1.5rem, -1 * 1.5rem), var(--is-medium, 1) * max(1.125rem, -1 * 1.125rem), var(--is-small, 1) * max(.875rem, -1 * .875rem))}.igx-chip__item igx-prefix,.igx-chip__item [igxPrefix],.igx-chip__item igx-suffix,.igx-chip__item [igxSuffix]{display:inline-flex;vertical-align:middle;max-width:32ch}.igx-chip__item igx-prefix>igx-icon,.igx-chip__item [igxPrefix]>igx-icon,.igx-chip__item igx-suffix>igx-icon,.igx-chip__item [igxSuffix]>igx-icon{display:block}.igx-chip__start{gap:max(var(--is-large, 1)*max(.5rem,-1 * .5rem),var(--is-medium, 1)*max(.375rem,-1 * .375rem),var(--is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__start>igx-avatar:first-child,.igx-chip__start>igx-circular-bar:first-child{margin-inline-start:var(--affix-margin)}.igx-chip__start [igxPrefix]:first-of-type igx-avatar,.igx-chip__start [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__start igx-prefix:first-of-type igx-avatar,.igx-chip__start igx-prefix:first-of-type igx-circular-bar{margin-inline-start:var(--affix-margin)}.igx-chip__end{gap:max(var(--is-large, 1)*max(.5rem,-1 * .5rem),var(--is-medium, 1)*max(.375rem,-1 * .375rem),var(--is-small, 1)*max(.1875rem,-1 * .1875rem))}.igx-chip__end>igx-avatar:last-child,.igx-chip__end>igx-circular-bar:last-child{margin-inline-end:var(--affix-margin)}.igx-chip__end [igxPrefix]:first-of-type igx-avatar,.igx-chip__end [igxPrefix]:first-of-type igx-circular-bar,.igx-chip__end igx-prefix:first-of-type igx-avatar,.igx-chip__end igx-prefix:first-of-type igx-circular-bar{margin-inline-end:var(--affix-margin)}.igx-chip__item--selected{color:var(--selected-text-color);background:var(--selected-background)}.igx-chip--primary .igx-chip__item{color:var(--ig-primary-500-contrast);background:var(--ig-primary-500)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-800-contrast);background:var(--ig-primary-800)}.igx-chip--primary:hover .igx-chip__item{color:var(--ig-primary-600-contrast);background:var(--ig-primary-600)}.igx-chip--info .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-800-contrast);background:var(--ig-info-800)}.igx-chip--info:hover .igx-chip__item{color:var(--ig-info-600-contrast);background:var(--ig-info-600)}.igx-chip--success .igx-chip__item{color:var(--ig-success-500-contrast);background:var(--ig-success-500)}.igx-chip--success:focus .igx-chip__item{color:var(--ig-success-800-contrast);background:var(--ig-success-800)}.igx-chip--success:hover .igx-chip__item{color:var(--ig-success-600-contrast);background:var(--ig-success-600)}.igx-chip--warning .igx-chip__item{color:var(--ig-warn-900-contrast);background:var(--ig-warn-500)}.igx-chip--warning:focus .igx-chip__item{color:var(--ig-warn-800-contrast);background:var(--ig-warn-800)}.igx-chip--warning:hover .igx-chip__item{color:var(--ig-warn-600-contrast);background:var(--ig-warn-600)}.igx-chip--danger .igx-chip__item{color:var(--ig-error-500-contrast);background:var(--ig-error-500)}.igx-chip--danger:focus .igx-chip__item{color:var(--ig-error-800-contrast);background:var(--ig-error-800)}.igx-chip--danger:hover .igx-chip__item{color:var(--ig-error-600-contrast);background:var(--ig-error-600)}.igx-chip--disabled.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--ig-gray-500);background:var(--ig-gray-200)}.igx-chip--outlined .igx-chip__item{background:var(--outlined-background);color:var(--outlined-text-color);border:.0625rem solid var(--border-color)}.igx-chip--outlined .igx-chip__item--selected{background:var(--selected-outlined-background);color:var(--selected-outlined-text-color);border:.0625rem solid var(--selected-border-color)}.igx-chip--outlined:focus .igx-chip__item{color:var(--focus-outlined-text-color);background:var(--focus-outlined-background);border:.0625rem solid var(--focus-border-color)}.igx-chip--outlined:focus .igx-chip__item--selected{color:var(--focus-selected-outlined-text-color);background:var(--focus-selected-outlined-background);border:.0625rem solid var(--focus-selected-border-color)}.igx-chip--outlined:hover .igx-chip__item{color:var(--hover-outlined-text-color);background:var(--hover-outlined-background);border:.0625rem solid var(--hover-border-color)}.igx-chip--outlined:hover .igx-chip__item--selected{color:var(--hover-selected-outlined-text-color);background:var(--hover-selected-outlined-background);border:.0625rem solid var(--hover-selected-border-color)}.igx-chip--primary.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-primary-100-contrast);border-color:var(--ig-primary-800)}.igx-chip--primary.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-primary-800) h s l/.3)}.igx-chip--primary.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-primary-600) h s l/.16)}.igx-chip--info.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-info-100-contrast);border-color:var(--ig-info-800)}.igx-chip--info.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-info-800) h s l/.3)}.igx-chip--info.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-info-600) h s l/.16)}.igx-chip--success.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-success-100-contrast);border-color:var(--ig-success-800)}.igx-chip--success.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-success-800) h s l/.3)}.igx-chip--success.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-success-600) h s l/.16)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-warn-900-contrast);border-color:var(--ig-warn-800)}.igx-chip--warning.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-warn-800) h s l/.3)}.igx-chip--warning.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-warn-600) h s l/.16)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-error-100-contrast);border-color:var(--ig-error-800)}.igx-chip--danger.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-error-800) h s l/.3)}.igx-chip--danger.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-error-600) h s l/.16)}.igx-chip__content{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-inline:max(var(--is-large, 1)*max(.5rem,-1 * .5rem)*var(--ig-spacing-inline-large, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-medium, 1)*max(.375rem,-1 * .375rem)*var(--ig-spacing-inline-medium, var(--ig-spacing-inline, var(--ig-spacing))),var(--is-small, 1)*max(.1875rem,-1 * .1875rem)*var(--ig-spacing-inline-small, var(--ig-spacing-inline, var(--ig-spacing))));max-width:32ch}.igx-chip__content:empty{display:none}.igx-chip__select{display:inline-flex;align-items:center;max-width:1.5rem;opacity:1;z-index:1;transition:max-width .12s cubic-bezier(.455,.03,.515,.955),opacity .12s cubic-bezier(.455,.03,.515,.955) .06s;transition-behavior:allow-discrete}@starting-style{.igx-chip__select{max-width:0;opacity:0}}.igx-chip__remove{display:inline-flex;color:var(--remove-icon-color, currentColor)}.igx-chip__remove:empty{display:none}.igx-chip__remove:focus igx-icon{color:var(--remove-icon-color-focus)}.igx-chip__ghost{position:absolute;box-shadow:var(--ghost-elevation);overflow:hidden;color:var(--focus-text-color);height:var(--size)!important;background:var(--ghost-background);z-index:10}.igx-chip__ghost:hover,.igx-chip__ghost:focus{background:var(--ghost-background)}.igx-chip--disabled{cursor:default;pointer-events:none}.igx-chip--disabled .igx-chip__end:has(.igx-chip__remove:only-child){display:none}.igx-chip--disabled .igx-chip__item{color:var(--disabled-text-color);background:var(--disabled-background)}.igx-chip--disabled .igx-chip__item--selected{color:var(--disabled-selected-text-color);background:var(--disabled-selected-background)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item{background:var(--disabled-outlined-background);color:var(--disabled-outlined-text-color);border:.0625rem solid var(--disabled-border-color)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item--selected{background:var(--disabled-selected-outlined-background);color:var(--disabled-selected-outlined-text-color);border:.0625rem solid var(--disabled-selected-border-color)}.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{background:hsl(from var(--ig-gray-200) h s l/.3);color:var(--ig-gray-500);border-color:hsl(from var(--ig-gray-500) h s l/.3)}}@layer ig.bootstrap{@container style(--ig-theme: bootstrap){.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .25rem var(--focus-shadow-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .25rem var(--focus-selected-shadow-color)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-500-contrast);background:var(--ig-primary-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-primary-500) h s l/.38)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-info-500) h s l/.38)}.igx-chip--success:focus .igx-chip__item{color:var(--ig-success-600-contrast);background:var(--ig-success-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-success-500) h s l/.38)}.igx-chip--warning:focus .igx-chip__item{color:var(--ig-warn-900-contrast);background:var(--ig-warn-500);box-shadow:0 0 0 .25rem hsl(from var(--ig-warn-500) h s l/.38)}.igx-chip--danger:focus .igx-chip__item{background:var(--ig-error-500);color:var(--ig-error-600-contrast);box-shadow:0 0 0 .25rem hsl(from var(--ig-error-500) h s l/.38)}.igx-chip--primary.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-primary-600);color:var(--ig-primary-100-contrast)}.igx-chip--primary.igx-chip--outlined:focus .igx-chip__item{background:#0000}.igx-chip--primary.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-primary-600) h s l/.3)}.igx-chip--info.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-info-900);color:var(--ig-info-900-contrast)}.igx-chip--info.igx-chip--outlined:focus .igx-chip__item{background:#0000}.igx-chip--info.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-info-600) h s l/.3)}.igx-chip--success.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-success-600);color:var(--ig-success-100-contrast)}.igx-chip--success.igx-chip--outlined:focus .igx-chip__item{background:#0000}.igx-chip--success.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-success-600) h s l/.3)}.igx-chip--warning.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-warn-900)}.igx-chip--warning.igx-chip--outlined:focus .igx-chip__item{background:#0000}.igx-chip--warning.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-warn-600) h s l/.3)}.igx-chip--danger.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-error-600);color:var(--ig-error-100-contrast)}.igx-chip--danger.igx-chip--outlined:focus .igx-chip__item{background:#0000}.igx-chip--danger.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-error-600) h s l/.3)}}}@layer ig.indigo{@container style(--ig-theme: indigo){.igx-chip__item{--ig-icon-size: max(var(--is-large, 1) * max(1rem, -1 * 1rem), var(--is-medium, 1) * max(.875rem, -1 * .875rem), var(--is-small, 1) * max(.875rem, -1 * .875rem));--affix-margin: calc(max(var(--is-large, 1) * max(.25rem, -1 * .25rem), var(--is-medium, 1) * max(.1875rem, -1 * .1875rem), var(--is-small, 1) * max(.0625rem, -1 * .0625rem))*-1) ;padding-inline:max(var(--is-large, 1) * max(.4375rem,-1 * .4375rem),var(--is-medium, 1) * max(.3125rem,-1 * .3125rem),var(--is-small, 1) * max(.1875rem,-1 * .1875rem))}.igx-chip:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--focus-shadow-color)}.igx-chip:focus .igx-chip__item--selected{box-shadow:0 0 0 .1875rem var(--focus-selected-shadow-color)}.igx-chip--primary:focus .igx-chip__item{color:var(--ig-primary-900-contrast);background:var(--ig-primary-500);box-shadow:0 0 0 .1875rem hsl(from var(--ig-primary-400) h s l/.5)}.igx-chip--primary:hover .igx-chip__item{color:var(--ig-primary-900-contrast);background:var(--ig-primary-400)}.igx-chip--info:focus .igx-chip__item{color:var(--ig-info-500-contrast);background:var(--ig-info-500);box-shadow:0 0 0 .1875rem var(--ig-info-100)}.igx-chip--info:hover .igx-chip__item{color:var(--ig-info-400-contrast);background:var(--ig-info-400)}.igx-chip--success .igx-chip__item{color:var(--ig-success-900-contrast);background:var(--ig-success-800)}.igx-chip--success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-success-200)}.igx-chip--success:hover .igx-chip__item{background:var(--ig-success-700)}.igx-chip--warning .igx-chip__item{color:var(--ig-gray-900)}.igx-chip--warning:focus .igx-chip__item{background:var(--ig-warn-500);box-shadow:0 0 0 .1875rem var(--ig-warn-100)}.igx-chip--warning:hover .igx-chip__item{background:var(--ig-warn-400)}.igx-chip--danger .igx-chip__item{color:var(--ig-error-900-contrast);background:var(--ig-error-600)}.igx-chip--danger:focus .igx-chip__item{color:var(--ig-error-900-contrast);box-shadow:0 0 0 .1875rem var(--ig-error-100)}.igx-chip--danger:hover .igx-chip__item{background:var(--ig-error-500)}.igx-chip--disabled.igx-chip--primary .igx-chip__item{background:hsl(from var(--ig-primary-400) h s l/.5);color:hsl(from var(--ig-primary-900-contrast) h s l/.4)}.igx-chip--disabled.igx-chip--info .igx-chip__item{color:var(--ig-info-900-contrast);background:var(--ig-info-500);opacity:.4}.igx-chip--disabled.igx-chip--success .igx-chip__item{opacity:.4}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--ig-gray-900);background:var(--ig-warn-500);opacity:.4}.igx-chip--disabled.igx-chip--danger .igx-chip__item{color:var(--ig-error-900-contrast);background:var(--ig-error-600);opacity:.4}.igx-chip--primary.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-gray-900);border-color:var(--ig-primary-400)}.igx-chip--primary.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-primary-400) h s l/.3)}.igx-chip--info.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-gray-900);border-color:var(--ig-info-500)}.igx-chip--info.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-info-400) h s l/.3)}.igx-chip--success.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-gray-900);border-color:var(--ig-success-700)}.igx-chip--success.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-success-700) h s l/.3)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-gray-900);border-color:var(--ig-warn-600)}.igx-chip--warning.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-warn-400) h s l/.3)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{background:#0000;color:var(--ig-gray-900);border-color:var(--ig-error-500)}.igx-chip--danger.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-error-500) h s l/.3)}.igx-chip--disabled.igx-chip--outlined .igx-chip__item--selected,.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item,.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{opacity:.4}}}@layer ig.fluent{@container style(--ig-theme: fluent){.igx-chip__item{font-family:var(--ig-subtitle-2-font-family, var(--ig-font-family));font-size:var(--ig-subtitle-2-font-size);font-weight:var(--ig-subtitle-2-font-weight);font-style:var(--ig-subtitle-2-font-style);line-height:var(--ig-subtitle-2-line-height);letter-spacing:var(--ig-subtitle-2-letter-spacing);text-transform:var(--ig-subtitle-2-text-transform);margin-top:var(--ig-subtitle-2-margin-top);margin-bottom:var(--ig-subtitle-2-margin-bottom)}.igx-chip--primary.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-primary-600)}.igx-chip--primary.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-primary-800) h s l/.3)}.igx-chip--primary.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-primary-600) h s l/.16)}.igx-chip--info.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-info-600);color:var(--ig-info-100-contrast)}.igx-chip--info.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-info-800) h s l/.3)}.igx-chip--info.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-info-600) h s l/.16)}.igx-chip--success.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-success-600)}.igx-chip--success.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-success-800) h s l/.3)}.igx-chip--success.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-success-600) h s l/.16)}.igx-chip--warning.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-warn-600);color:var(--ig-warn-100-contrast)}.igx-chip--warning.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-warn-800) h s l/.3)}.igx-chip--warning.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-warn-600) h s l/.16)}.igx-chip--danger.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{border-color:var(--ig-error-600)}.igx-chip--danger.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-error-800) h s l/.3)}.igx-chip--danger.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-error-600) h s l/.16)}}}@layer ig.material{@container style(--ig-theme: material) and style(--ig-theme-variant: dark){.igx-chip--primary.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-primary-900-contrast);border-color:var(--ig-primary-200)}.igx-chip--info.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-info-500-contrast);border-color:var(--ig-info-200)}.igx-chip--success.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-success-900-contrast);border-color:var(--ig-success-300)}.igx-chip--warning.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-gray-100-contrast);border-color:var(--ig-warn-300)}.igx-chip--danger.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-error-900-contrast);border-color:var(--ig-error-300)}}}@layer ig.bootstrap{@container style(--ig-theme: bootstrap) and style(--ig-theme-variant: dark){.igx-chip--primary.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-primary-600-contrast);border-color:var(--ig-primary-300)}.igx-chip--info.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-gray-100-contrast);border-color:var(--ig-info-600)}.igx-chip--success.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-success-600-contrast);border-color:var(--ig-success-200)}.igx-chip--warning.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-gray-100-contrast);border-color:var(--ig-warn-500)}.igx-chip--danger.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-error-600-contrast);border-color:var(--ig-error-400)}}}@layer ig.fluent{@container style(--ig-theme: fluent) and style(--ig-theme-variant: dark){.igx-chip--primary.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-primary-600-contrast);border-color:var(--ig-primary-200)}.igx-chip--primary.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-primary-800) h s l/.5)}.igx-chip--primary.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-primary-600) h s l/.2)}.igx-chip--info.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-info-500-contrast);border-color:var(--ig-info-200)}.igx-chip--info.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-info-800) h s l/.5)}.igx-chip--info.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-info-600) h s l/.2)}.igx-chip--success.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-success-600-contrast);border-color:var(--ig-success-100)}.igx-chip--success.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-success-800) h s l/.5)}.igx-chip--success.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-success-600) h s l/.2)}.igx-chip--warning.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-warn-500-contrast);border-color:var(--ig-warn-200)}.igx-chip--warning.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-warn-800) h s l/.5)}.igx-chip--warning.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-warn-600) h s l/.2)}.igx-chip--danger.igx-chip--outlined:not(.igx-chip--disabled) .igx-chip__item{color:var(--ig-error-600-contrast);border-color:var(--ig-error-50)}.igx-chip--danger.igx-chip--outlined:focus .igx-chip__item{background:hsl(from var(--ig-error-800) h s l/.5)}.igx-chip--danger.igx-chip--outlined:hover .igx-chip__item{background:hsl(from var(--ig-error-600) h s l/.2)}}}@layer ig.indigo{@container style(--ig-theme: indigo) and style(--ig-theme-variant: dark){.igx-chip--info:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-info-800)}.igx-chip--success:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-success-900)}.igx-chip--warning .igx-chip__item{color:var(--ig-gray-50)}.igx-chip--warning:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-warn-900)}.igx-chip--danger:focus .igx-chip__item{box-shadow:0 0 0 .1875rem var(--ig-error-900)}.igx-chip--disabled.igx-chip--primary .igx-chip__item{color:hsl(from var(--ig-primary-900-contrast) h s l/.2)}.igx-chip--disabled.igx-chip--warning .igx-chip__item{color:var(--ig-gray-50)}.igx-chip--primary.igx-chip--outlined .igx-chip__item{color:var(--ig-primary-900-contrast)}.igx-chip--info.igx-chip--outlined .igx-chip__item{color:var(--ig-info-900-contrast);border-color:var(--ig-info-300)}.igx-chip--success.igx-chip--outlined .igx-chip__item{color:var(--ig-success-900-contrast);border-color:var(--ig-success-500)}.igx-chip--warning.igx-chip--outlined .igx-chip__item{color:var(--ig-warn-900-contrast);border-color:var(--ig-warn-300)}.igx-chip--danger.igx-chip--outlined .igx-chip__item{color:var(--ig-error-900-contrast);border-color:var(--ig-error-400)}.igx-chip--disabled.igx-chip--outlined.igx-chip--primary .igx-chip__item{color:var(--ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--info .igx-chip__item{border-color:var(--ig-info-300);color:var(--ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--success .igx-chip__item{border-color:var(--ig-success-500);color:var(--ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--warning .igx-chip__item{border-color:var(--ig-warn-300);color:var(--ig-gray-100-contrast)}.igx-chip--disabled.igx-chip--outlined.igx-chip--danger .igx-chip__item{border-color:var(--ig-error-400);color:var(--ig-gray-100-contrast)}}}\n"]
     }]
   }], () => [], {
     variant: [{
@@ -170668,6 +170550,15 @@ var IgxChipComponent = class _IgxChipComponent {
     }],
     removeIcon: [{
       type: Input
+    }],
+    outlined: [{
+      type: Input,
+      args: [{
+        transform: booleanAttribute
+      }]
+    }, {
+      type: HostBinding,
+      args: ["class.igx-chip--outlined"]
     }],
     selectable: [{
       type: Input,
@@ -214861,7 +214752,25 @@ var IgxGridActionsBaseDirective = class _IgxGridActionsBaseDirective {
   constructor() {
     this.iconService = inject2(IgxIconService);
     this.differs = inject2(IterableDiffers);
+    this._cdr = inject2(ChangeDetectorRef);
     this.asMenuItems = false;
+  }
+  /**
+   * The Action Strip this component renders its actions in.
+   *
+   * Assigned by the strip itself once it picks the component up in its content query, which
+   * happens outside of change detection. The template reads the strip's `context` through
+   * `isRowContext`, so this view has to be marked, both to render the actions for the current
+   * context and so that the first refresh subscribes it to the strip's `context` signal.
+   *
+   * @hidden @internal
+   **/
+  set strip(value) {
+    this._strip = value;
+    this._cdr.markForCheck();
+  }
+  get strip() {
+    return this._strip;
   }
   /**
    * @hidden
@@ -224656,14 +224565,12 @@ var WorksheetFile = class _WorksheetFile {
   }
   writeElement() {
   }
-  writeElementAsync(folder, worksheetData) {
-    return __async(this, null, function* () {
-      return new Promise((resolve) => {
-        this.prepareDataAsync(worksheetData, (cols, rows) => {
-          const hasTable = (!worksheetData.isEmpty || worksheetData.options.alwaysExportHeaders) && worksheetData.options.exportAsTable;
-          folder["sheet1.xml"] = strToU8(ExcelStrings.getSheetXML(this.dimension, this.freezePane, cols, rows, hasTable, this.maxOutlineLevel, worksheetData.isHierarchical));
-          resolve();
-        });
+  async writeElementAsync(folder, worksheetData) {
+    return new Promise((resolve) => {
+      this.prepareDataAsync(worksheetData, (cols, rows) => {
+        const hasTable = (!worksheetData.isEmpty || worksheetData.options.alwaysExportHeaders) && worksheetData.options.exportAsTable;
+        folder["sheet1.xml"] = strToU8(ExcelStrings.getSheetXML(this.dimension, this.freezePane, cols, rows, hasTable, this.maxOutlineLevel, worksheetData.isHierarchical));
+        resolve();
       });
     });
   }
@@ -225454,22 +225361,20 @@ var IgxExcelExporterService = class _IgxExcelExporterService extends IgxBaseExpo
     super(...arguments);
     this.exportEnded = new EventEmitter();
   }
-  static populateZipFileConfig(fileStructure, folder, worksheetData) {
-    return __async(this, null, function* () {
-      for (const childFolder of folder.childFolders(worksheetData)) {
-        const folderInstance = ExcelElementsFactory.getExcelFolder(childFolder);
-        const childStructure = fileStructure[folderInstance.folderName] = {};
-        yield _IgxExcelExporterService.populateZipFileConfig(childStructure, folderInstance, worksheetData);
+  static async populateZipFileConfig(fileStructure, folder, worksheetData) {
+    for (const childFolder of folder.childFolders(worksheetData)) {
+      const folderInstance = ExcelElementsFactory.getExcelFolder(childFolder);
+      const childStructure = fileStructure[folderInstance.folderName] = {};
+      await _IgxExcelExporterService.populateZipFileConfig(childStructure, folderInstance, worksheetData);
+    }
+    for (const childFile of folder.childFiles(worksheetData)) {
+      const fileInstance = ExcelElementsFactory.getExcelFile(childFile);
+      if (fileInstance instanceof WorksheetFile) {
+        await fileInstance.writeElementAsync(fileStructure, worksheetData);
+      } else {
+        fileInstance.writeElement(fileStructure, worksheetData);
       }
-      for (const childFile of folder.childFiles(worksheetData)) {
-        const fileInstance = ExcelElementsFactory.getExcelFile(childFile);
-        if (fileInstance instanceof WorksheetFile) {
-          yield fileInstance.writeElementAsync(fileStructure, worksheetData);
-        } else {
-          fileInstance.writeElement(fileStructure, worksheetData);
-        }
-      }
-    });
+    }
   }
   exportDataImplementation(data, options, done) {
     const firstDataElement = data[0];
@@ -225854,7 +225759,7 @@ var IgxPdfExporterService = class _IgxPdfExporterService extends IgxBaseExporter
         });
       });
     }
-    import("./jspdf.es.min-R2PHBOYS.js").then(({
+    import("./jspdf.es.min-BL5MZTVC.js").then(({
       jsPDF
     }) => {
       const pdf = new jsPDF({
@@ -231795,6 +231700,38 @@ var IgxActionStripMenuItemDirective = class _IgxActionStripMenuItemDirective {
   }], null, null);
 })();
 var IgxActionStripComponent = class _IgxActionStripComponent {
+  /* blazorSuppress */
+  /**
+   * Sets the context of an action strip.
+   * The context should be an instance of a @Component, that has element property.
+   * This element will be the placeholder of the action strip.
+   *
+   * @example
+   * ```html
+   * <igx-action-strip [context]="cell"></igx-action-strip>
+   * ```
+   */
+  set context(value) {
+    this._context.set(value);
+  }
+  get context() {
+    return this._context();
+  }
+  /**
+   * Gets/Sets the visibility of the Action Strip.
+   * Could be used to set if the Action Strip will be initially hidden.
+   *
+   * @example
+   * ```html
+   *  <igx-action-strip [hidden]="false">
+   * ```
+   */
+  set hidden(value) {
+    this._hidden.set(value);
+  }
+  get hidden() {
+    return this._hidden();
+  }
   /**
    * Gets/Sets the resource strings.
    *
@@ -231830,11 +231767,28 @@ var IgxActionStripComponent = class _IgxActionStripComponent {
     this.renderer = inject2(Renderer2);
     this.el = inject2(ElementRef);
     this.cdr = inject2(ChangeDetectorRef);
-    this.hidden = true;
     this.menuOverlaySettings = {
       scrollStrategy: new CloseScrollStrategy()
     };
     this._destroyRef = inject2(DestroyRef);
+    this._hidden = signal(
+      true,
+      ...ngDevMode ? [{
+        debugName: "_hidden"
+      }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._context = signal(
+      void 0,
+      ...ngDevMode ? [{
+        debugName: "_context"
+      }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
     this._resourceStrings = null;
     this._defaultResourceStrings = getCurrentResourceStrings2(ActionStripResourceStringsEN2);
     this.hostClass = "igx-action-strip";
@@ -231865,7 +231819,7 @@ var IgxActionStripComponent = class _IgxActionStripComponent {
    * Getter for the 'display' property of the current action strip
    */
   get display() {
-    return this.hidden ? "none" : "flex";
+    return this._hidden() ? "none" : "flex";
   }
   /**
    * @hidden
@@ -233016,20 +232970,18 @@ var ReactiveElement = class extends HTMLElement {
   /**
    * Sets up the element to asynchronously update.
    */
-  __enqueueUpdate() {
-    return __async(this, null, function* () {
-      this.isUpdatePending = true;
-      try {
-        yield this.__updatePromise;
-      } catch (e18) {
-        Promise.reject(e18);
-      }
-      const result = this.scheduleUpdate();
-      if (result != null) {
-        yield result;
-      }
-      return !this.isUpdatePending;
-    });
+  async __enqueueUpdate() {
+    this.isUpdatePending = true;
+    try {
+      await this.__updatePromise;
+    } catch (e18) {
+      Promise.reject(e18);
+    }
+    const result = this.scheduleUpdate();
+    if (result != null) {
+      await result;
+    }
+    return !this.isUpdatePending;
   }
   /**
    * Schedules an element update. You can override this method to change the
@@ -247653,7 +247605,7 @@ var IgxGridComponent = class _IgxGridComponent extends IgxGridBaseDirective {
                 @for (rowData of mergedDataInView; track rowData.record;) {
                     <igx-grid-row  class="igx-grid__tr--merged-top" [gridID]="id" [index]="rowData.index" [data]="rowData.record.recordRef" [metaData]="rowData.record" [style.top.px]="getMergeCellOffset(rowData)"
                     [ngClass]="rowClasses | igxGridRowClasses:row:row.inEditMode:row.selected:row.dirty:row.deleted:row.dragging:rowData.index:hasColumnLayouts:hasCellsToMerge:false:rowData.record:pipeTrigger"
-                    [ngStyle]="rowStyles! | igxGridRowStyles:rowData.record:rowData.index:pipeTrigger" #row>
+                    [ngStyle]="rowStyles | igxGridRowStyles:rowData.record:rowData.index:pipeTrigger" #row>
                     </igx-grid-row>
                 }
             </div>
@@ -247718,13 +247670,13 @@ var IgxGridComponent = class _IgxGridComponent extends IgxGridBaseDirective {
         <ng-template #record_template let-rowIndex="index" let-rowData let-disabledRow="disabled" let-metaData="metaData">
             <igx-grid-row [gridID]="id" [index]="rowIndex" [data]="rowData" [disabled]="disabledRow" [metaData]="metaData"
                 [ngClass]="rowClasses | igxGridRowClasses:row:row.inEditMode:row.selected:row.dirty:row.deleted:row.dragging:rowIndex:hasColumnLayouts:hasCellsToMerge:false:rowData:pipeTrigger"
-                [ngStyle]="rowStyles! | igxGridRowStyles:rowData:rowIndex:pipeTrigger" #row>
+                [ngStyle]="rowStyles | igxGridRowStyles:rowData:rowIndex:pipeTrigger" #row>
             </igx-grid-row>
         </ng-template>
         <ng-template #pinned_record_template let-rowIndex="index" let-rowData let-metaData="metaData">
             <igx-grid-row [gridID]="id" [index]="rowIndex" [data]="rowData" [metaData]="metaData"
                 [ngClass]="rowClasses | igxGridRowClasses:row:row.inEditMode:row.selected:row.dirty:row.deleted:row.dragging:rowIndex:hasColumnLayouts:hasCellsToMerge:false:rowData:pipeTrigger"
-                [ngStyle]="rowStyles! | igxGridRowStyles:rowData:rowIndex:pipeTrigger"#row #pinnedRow>
+                [ngStyle]="rowStyles | igxGridRowStyles:rowData:rowIndex:pipeTrigger"#row #pinnedRow>
             </igx-grid-row>
         </ng-template>
         <ng-template #group_template let-rowIndex="index" let-rowData>
@@ -248631,9 +248583,7 @@ var IgxToastModule = class _IgxToastModule {
 
 // src/app/products/products.component.ts
 var _c032 = ["grid"];
-var _c130 = ["actionstrip"];
-var _c221 = ["dialogAdd"];
-var _c319 = ["toast"];
+var _c130 = ["dialogAdd"];
 function ProductsComponent_Conditional_20_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "igx-icon");
@@ -248746,6 +248696,15 @@ var NumberSummary = class {
 };
 var ProductsComponent = class _ProductsComponent {
   constructor() {
+    this.grid = viewChild.required("grid", __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "grid" } : (
+      /* istanbul ignore next */
+      {}
+    )), { read: IgxGridComponent }));
+    this.dialog = viewChild.required("dialogAdd", __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "dialog" } : (
+      /* istanbul ignore next */
+      {}
+    )), { read: IgxDialogComponent }));
+    this.product = new Product();
     this.numSummary = NumberSummary;
     this.title = "grid";
     this.selectionMode = "multiple";
@@ -248753,6 +248712,12 @@ var ProductsComponent = class _ProductsComponent {
     this.searchText = "";
     this.caseSensitive = false;
     this.exactMatch = false;
+    this.sku = input(
+      ...ngDevMode ? [void 0, { debugName: "sku" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
     this.data = PRODUCTS;
     this.expr = [
       {
@@ -248763,113 +248728,116 @@ var ProductsComponent = class _ProductsComponent {
       }
     ];
   }
-  ngOnInit() {
-    this.transactionsData = this.grid.transactions.getAggregatedChanges(true);
-    this.grid.transactions.onStateUpdate.subscribe(() => {
-      this.transactionsData = this.grid.transactions.getAggregatedChanges(true);
+  ngAfterViewInit() {
+    this.transactionsData = this.grid().transactions.getAggregatedChanges(true);
+    this.grid().transactions.onStateUpdate?.subscribe(() => {
+      this.transactionsData = this.grid().transactions.getAggregatedChanges(true);
     });
-    this.product = new Product();
-    this.grid.summaryCalculationMode = GridSummaryCalculationMode.rootAndChildLevels;
-    this.grid.summaryPosition = GridSummaryPosition.top;
-    this.grid.showSummaryOnCollapse = true;
+    this.grid().summaryCalculationMode = GridSummaryCalculationMode.rootAndChildLevels;
+    this.grid().summaryPosition = GridSummaryPosition.top;
+    this.grid().showSummaryOnCollapse = true;
   }
   onMouseOver(event, grid, actionStrip) {
-    if (event.target.nodeName.toLowerCase() === "igx-grid-cell") {
-      const rowIndex = parseInt(event.target.attributes["data-rowindex"].value, 10);
+    const target = event.target;
+    if (target?.nodeName.toLowerCase() === "igx-grid-cell") {
+      const rowIndex = parseInt(target.getAttribute("data-rowindex") ?? "", 10);
       const row = grid.getRowByIndex(rowIndex);
       actionStrip.show(row);
     }
   }
   onMouseLeave(actionstrip, event) {
-    if (!event || event.relatedTarget.nodeName.toLowerCase() !== "igx-drop-down-item") {
+    const related = event?.relatedTarget;
+    if (!event || related?.nodeName.toLowerCase() !== "igx-drop-down-item") {
       actionstrip.hide();
     }
   }
   clearSearch() {
     this.searchText = "";
-    this.grid.clearSearch();
+    this.grid().clearSearch();
   }
   searchKeyDown(ev) {
     if (ev.key === "Enter" || ev.key === "ArrowDown" || ev.key === "ArrowRight") {
       ev.preventDefault();
-      this.grid.findNext(this.searchText, this.caseSensitive, this.exactMatch);
+      this.grid().findNext(this.searchText, this.caseSensitive, this.exactMatch);
     } else if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") {
       ev.preventDefault();
-      this.grid.findPrev(this.searchText, this.caseSensitive, this.exactMatch);
+      this.grid().findPrev(this.searchText, this.caseSensitive, this.exactMatch);
     }
   }
   updateSearch() {
     this.caseSensitive = !this.caseSensitive;
-    this.grid.findNext(this.searchText, this.caseSensitive, this.exactMatch);
+    this.grid().findNext(this.searchText, this.caseSensitive, this.exactMatch);
   }
   updateExactSearch() {
     this.exactMatch = !this.exactMatch;
-    this.grid.findNext(this.searchText, this.caseSensitive, this.exactMatch);
+    this.grid().findNext(this.searchText, this.caseSensitive, this.exactMatch);
   }
   undo() {
-    this.grid.endEdit(
+    this.grid().endEdit(
       /* commit the edit transaction */
       false
     );
-    this.grid.transactions.undo();
+    this.grid().transactions.undo();
   }
   redo() {
-    this.grid.transactions.redo();
+    this.grid().transactions.redo();
   }
   commit() {
-    this.grid.transactions.commit(this.data);
+    this.grid().transactions.commit(this.data);
   }
   get undoEnabled() {
-    return this.grid.transactions.canUndo;
+    return this.grid().transactions.canUndo;
   }
   get redoEnabled() {
-    return this.grid.transactions.canRedo;
+    return this.grid().transactions.canRedo;
   }
   get hasTransactions() {
-    return this.grid.transactions.getAggregatedChanges(false).length > 0;
+    return this.grid().transactions.getAggregatedChanges(false).length > 0;
   }
   addProduct() {
     const sku = this.product.SKU;
-    this.grid.addRow(this.product);
-    this.grid.cdr.detectChanges();
+    this.grid().addRow(this.product);
+    this.grid().cdr.detectChanges();
     this.cancel();
-    this.grid.cdr.detectChanges();
-    let row;
+    this.grid().cdr.detectChanges();
     requestAnimationFrame(() => {
-      const index = this.grid.filteredSortedData ? this.grid.filteredSortedData.map((rec) => rec.SKU).indexOf(sku) : row = this.grid.getRowByKey(sku) ? row.index : void 0;
-      this.grid.navigateTo(index, -1);
+      const grid = this.grid();
+      const index = grid.filteredSortedData ? grid.filteredSortedData.map((rec) => rec.SKU).indexOf(sku) : grid.getRowByKey(sku)?.index;
+      if (index !== void 0 && index > -1) {
+        grid.navigateTo(index, -1);
+      }
     });
   }
   cancel() {
-    this.dialog.close();
+    this.dialog().close();
     this.product = new Product();
   }
   filterLowInventory() {
-    this.grid.clearFilter();
-    this.grid.filter("available", 13, IgxNumberFilteringOperand.instance().condition("lessThan"));
+    this.grid().clearFilter();
+    this.grid().filter("available", 13, IgxNumberFilteringOperand.instance().condition("lessThan"));
   }
   filterTotalCommited() {
-    this.grid.clearFilter();
-    this.grid.filter("commited", 0, IgxNumberFilteringOperand.instance().condition("greaterThan"));
+    this.grid().clearFilter();
+    this.grid().filter("commited", 0, IgxNumberFilteringOperand.instance().condition("greaterThan"));
   }
   filterOversold() {
-    this.grid.clearFilter();
-    this.grid.filter("commited", 200, IgxNumberFilteringOperand.instance().condition("greaterThan"));
+    this.grid().clearFilter();
+    this.grid().filter("commited", 200, IgxNumberFilteringOperand.instance().condition("greaterThan"));
   }
   filterDropship() {
-    this.grid.clearFilter();
-    this.grid.filter("dropship", true, IgxBooleanFilteringOperand.instance().condition("true"));
+    this.grid().clearFilter();
+    this.grid().filter("dropship", true, IgxBooleanFilteringOperand.instance().condition("true"));
   }
   filterArchived() {
-    this.grid.clearFilter();
-    this.grid.filter("archived", true, IgxBooleanFilteringOperand.instance().condition("true"));
+    this.grid().clearFilter();
+    this.grid().filter("archived", true, IgxBooleanFilteringOperand.instance().condition("true"));
   }
   filterKits() {
-    this.grid.clearFilter();
-    this.grid.filter("kits", true, IgxBooleanFilteringOperand.instance().condition("true"));
+    this.grid().clearFilter();
+    this.grid().filter("kits", true, IgxBooleanFilteringOperand.instance().condition("true"));
   }
   filterActive() {
-    this.grid.clearFilter();
+    this.grid().clearFilter();
     const gridFilteringExpressionsTree = new FilteringExpressionsTree(FilteringLogic.And);
     const availableFilteringExpressionsTree = new FilteringExpressionsTree(FilteringLogic.And, "available");
     const availableExpression = {
@@ -248889,7 +248857,7 @@ var ProductsComponent = class _ProductsComponent {
     };
     physOnHandFilteringExpressionsTree.filteringOperands.push(physOnHandExpression);
     gridFilteringExpressionsTree.filteringOperands.push(physOnHandFilteringExpressionsTree);
-    this.grid.filteringExpressionsTree = gridFilteringExpressionsTree;
+    this.grid().filteringExpressionsTree = gridFilteringExpressionsTree;
   }
   static {
     this.\u0275fac = function ProductsComponent_Factory(__ngFactoryType__) {
@@ -248899,16 +248867,12 @@ var ProductsComponent = class _ProductsComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ProductsComponent, selectors: [["app-products"]], viewQuery: function ProductsComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c032, 7, IgxGridComponent)(_c130, 5)(_c221, 7, IgxDialogComponent)(_c319, 5, IgxToastComponent);
+        \u0275\u0275viewQuerySignal(ctx.grid, _c032, 5, IgxGridComponent)(ctx.dialog, _c130, 5, IgxDialogComponent);
       }
       if (rf & 2) {
-        let _t;
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.grid = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.actionStrip = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.dialog = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.toast = _t.first);
+        \u0275\u0275queryAdvance(2);
       }
-    }, inputs: { sku: "sku" }, decls: 87, vars: 43, consts: [["search1", ""], ["grid", ""], ["actionstrip", ""], ["toast", ""], ["dialogAdd", ""], ["form", ""], [1, "filter-section"], [1, "filtering-buttons-row"], ["igxButton", "flat", 3, "click"], [1, "search-row"], ["type", "search", 1, "search-row__input"], ["id", "search1", "igxInput", "", "placeholder", "Search", 3, "ngModelChange", "keydown", "ngModel"], ["igxButton", "flat", 1, "addProdBtn", 3, "click"], ["igxButton", "", 3, "click", "disabled"], [1, "grid-wrapper"], [3, "mouseleave", "mouseover", "data", "primaryKey", "rowEditable", "batchEditing", "rowSelection", "groupingExpressions"], ["field", "product", "header", "Product", "width", "30%", 3, "dataType", "groupable"], ["field", "sku", "header", "SKU", 3, "groupable"], ["field", "supplier", "header", "Supplier", "width", "10%", 3, "dataType", "groupable"], ["field", "weight", "header", "Weight", "dataType", "string", "width", "10%", 3, "groupable"], ["field", "pkgDims", "header", "Pkg Dims", 3, "dataType", "groupable"], ["field", "physOnHand", "header", "Phys On Hand", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], ["field", "available", "header", "Available", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], ["field", "commited", "header", "Commited", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], [3, "addRow"], [3, "autoHide"], ["title", "Add New Product", 1, "add-product-dialog", 3, "leftButtonSelect", "rightButtonSelect", "rightButtonLabel", "leftButtonLabel", "rightButtonType"], [1, "dialog-form"], ["type", "border", 1, "igx-input-group--border"], ["igxLabel", "", "for", "product"], ["igxInput", "", "id", "product", "type", "text", "name", "product", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "sku"], ["igxInput", "", "id", "sku", "type", "text", "name", "sku", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "supplier"], ["igxInput", "", "id", "supplier", "type", "text", "name", "supplier", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "weight"], ["igxInput", "", "id", "weight", "type", "text", "name", "weight", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "pkgdims"], ["igxInput", "", "id", "pkgdims", "type", "text", "name", "pkgdims", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "physonhand"], ["igxInput", "", "id", "physonhand", "type", "number", "name", "onhand", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "available"], ["igxInput", "", "id", "available", "type", "number", "name", "available", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "commited"], ["igxInput", "", "id", "commited", "type", "number", "name", "commited", 3, "ngModelChange", "ngModel"], [3, "click"], [1, "resultsText"], [1, "searchButtons"], ["igxIconButton", "flat", "igxRipple", "", "igxRippleCentered", "true", 3, "click"], ["family", "material"]], template: function ProductsComponent_Template(rf, ctx) {
+    }, inputs: { sku: [1, "sku"] }, decls: 87, vars: 43, consts: [["search1", ""], ["grid", ""], ["actionstrip", ""], ["toast", ""], ["dialogAdd", ""], ["form", ""], [1, "filter-section"], [1, "filtering-buttons-row"], ["igxButton", "flat", 3, "click"], [1, "search-row"], ["type", "search", 1, "search-row__input"], ["id", "search1", "igxInput", "", "placeholder", "Search", 3, "ngModelChange", "keydown", "ngModel"], ["igxButton", "flat", 1, "addProdBtn", 3, "click"], ["igxButton", "", 3, "click", "disabled"], [1, "grid-wrapper"], [3, "mouseleave", "data", "primaryKey", "rowEditable", "batchEditing", "rowSelection", "groupingExpressions"], ["field", "product", "header", "Product", "width", "30%", 3, "dataType", "groupable"], ["field", "sku", "header", "SKU", 3, "groupable"], ["field", "supplier", "header", "Supplier", "width", "10%", 3, "dataType", "groupable"], ["field", "weight", "header", "Weight", "dataType", "string", "width", "10%", 3, "groupable"], ["field", "pkgDims", "header", "Pkg Dims", 3, "dataType", "groupable"], ["field", "physOnHand", "header", "Phys On Hand", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], ["field", "available", "header", "Available", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], ["field", "commited", "header", "Commited", "dataType", "number", "width", "10%", 3, "groupable", "hasSummary", "summaries"], [3, "addRow"], [3, "autoHide"], ["title", "Add New Product", 1, "add-product-dialog", 3, "leftButtonSelect", "rightButtonSelect", "rightButtonLabel", "leftButtonLabel", "rightButtonType"], [1, "dialog-form"], ["type", "border", 1, "igx-input-group--border"], ["igxLabel", "", "for", "product"], ["igxInput", "", "id", "product", "type", "text", "name", "product", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "sku"], ["igxInput", "", "id", "sku", "type", "text", "name", "sku", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "supplier"], ["igxInput", "", "id", "supplier", "type", "text", "name", "supplier", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "weight"], ["igxInput", "", "id", "weight", "type", "text", "name", "weight", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "pkgdims"], ["igxInput", "", "id", "pkgdims", "type", "text", "name", "pkgdims", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "physonhand"], ["igxInput", "", "id", "physonhand", "type", "number", "name", "onhand", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "available"], ["igxInput", "", "id", "available", "type", "number", "name", "available", 3, "ngModelChange", "ngModel"], ["igxLabel", "", "for", "commited"], ["igxInput", "", "id", "commited", "type", "number", "name", "commited", 3, "ngModelChange", "ngModel"], [3, "click"], [1, "resultsText"], [1, "searchButtons"], ["igxIconButton", "flat", "igxRipple", "", "igxRippleCentered", "true", 3, "click"], ["family", "material"]], template: function ProductsComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "section", 6)(1, "div", 7)(2, "button", 8);
@@ -249006,11 +248970,6 @@ var ProductsComponent = class _ProductsComponent {
           \u0275\u0275restoreView(_r1);
           const actionstrip_r7 = \u0275\u0275reference(46);
           return \u0275\u0275resetView(ctx.onMouseLeave(actionstrip_r7));
-        })("mouseover", function ProductsComponent_Template_igx_grid_mouseover_35_listener($event) {
-          \u0275\u0275restoreView(_r1);
-          const grid_r4 = \u0275\u0275reference(36);
-          const actionstrip_r7 = \u0275\u0275reference(46);
-          return \u0275\u0275resetView(ctx.onMouseOver($event, grid_r4, actionstrip_r7));
         });
         \u0275\u0275element(37, "igx-column", 16)(38, "igx-column", 17)(39, "igx-column", 18)(40, "igx-column", 19)(41, "igx-column", 20)(42, "igx-column", 21)(43, "igx-column", 22)(44, "igx-column", 23);
         \u0275\u0275elementStart(45, "igx-action-strip", null, 2);
@@ -249211,13 +249170,13 @@ var ProductsComponent = class _ProductsComponent {
       IgxIconButtonDirective,
       IgxDividerComponent,
       IgxRippleDirective
-    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n}\nigx-divider[_ngcontent-%COMP%] {\n  min-height: 1px;\n}\nigx-grid[_ngcontent-%COMP%] {\n  --%NS%ig-size: var(--%NS%ig-size-medium);\n  --%NS%ig-grid-header-background: var(--%NS%ig-gray-100);\n  --%NS%ig-grid-grouparea-background: var(--%NS%ig-gray-100);\n  --%NS%ig-grid-summary-background-color: var(--%NS%ig-gray-100);\n}\nigx-grid[_ngcontent-%COMP%]     .igx-grid__summaries--body {\n  background-color: var(--%NS%ig-gray-100);\n}\n.filtering-buttons-row[_ngcontent-%COMP%] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-bottom: 0.6666666667rem;\n}\n.filtering-buttons-row[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n  margin-bottom: 0.5rem;\n}\n.search-row[_ngcontent-%COMP%] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 1rem;\n  margin-top: 1.3333333333rem;\n}\n.search-row[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-bottom: 1rem;\n}\n.search-row__input[_ngcontent-%COMP%] {\n  flex: 1;\n  max-width: 37.5rem;\n  min-width: 15.625rem;\n}\n.filter-section[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.grid-wrapper[_ngcontent-%COMP%] {\n  flex: 1;\n  height: calc(100% - 200px);\n}\n.row-selector-checkbox[_ngcontent-%COMP%] {\n  padding-left: 5px;\n}\n.group-label[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  line-height: 1rem;\n  padding-left: 16px;\n}\n.group-label__icon[_ngcontent-%COMP%], \n.group-label__column-name[_ngcontent-%COMP%], \n.group-label__text[_ngcontent-%COMP%], \n.group-label__count-badge[_ngcontent-%COMP%] {\n  margin-right: 4px;\n}\n.dialog-form[_ngcontent-%COMP%] {\n  min-width: 300px;\n  padding: 0 1.5rem 1.5rem 1.5rem;\n}\n.dialog-form[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-bottom: 1rem;\n}\n.dialog-form[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%]:last-of-type {\n  margin-bottom: 0;\n}\n  .igx-dialog__window-actions {\n  padding: 1.5rem !important;\n}\n/*# sourceMappingURL=products.component.css.map */"], changeDetection: 1 });
+    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n}\nigx-divider[_ngcontent-%COMP%] {\n  min-height: 1px;\n}\nigx-grid[_ngcontent-%COMP%] {\n  --%NS%ig-size: var(--%NS%ig-size-medium);\n  --%NS%ig-grid-header-background: var(--%NS%ig-gray-100);\n  --%NS%ig-grid-grouparea-background: var(--%NS%ig-gray-100);\n  --%NS%ig-grid-summary-background-color: var(--%NS%ig-gray-100);\n}\nigx-grid[_ngcontent-%COMP%]     .igx-grid__summaries--body {\n  background-color: var(--%NS%ig-gray-100);\n}\n.filtering-buttons-row[_ngcontent-%COMP%] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-bottom: 0.6666666667rem;\n}\n.filtering-buttons-row[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-right: 0.25rem;\n  margin-bottom: 0.5rem;\n}\n.search-row[_ngcontent-%COMP%] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 1rem;\n  margin-top: 1.3333333333rem;\n}\n.search-row[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-bottom: 1rem;\n}\n.search-row__input[_ngcontent-%COMP%] {\n  flex: 1;\n  max-width: 37.5rem;\n  min-width: 15.625rem;\n}\n.filter-section[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.grid-wrapper[_ngcontent-%COMP%] {\n  flex: 1;\n  height: calc(100% - 200px);\n}\n.row-selector-checkbox[_ngcontent-%COMP%] {\n  padding-left: 5px;\n}\n.group-label[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  line-height: 1rem;\n  padding-left: 16px;\n}\n.group-label__icon[_ngcontent-%COMP%], \n.group-label__column-name[_ngcontent-%COMP%], \n.group-label__text[_ngcontent-%COMP%], \n.group-label__count-badge[_ngcontent-%COMP%] {\n  margin-right: 4px;\n}\n.dialog-form[_ngcontent-%COMP%] {\n  min-width: 300px;\n  padding: 0 1.5rem 1.5rem 1.5rem;\n}\n.dialog-form[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  margin-bottom: 1rem;\n}\n.dialog-form[_ngcontent-%COMP%]    > *[_ngcontent-%COMP%]:last-of-type {\n  margin-bottom: 0;\n}\n  .igx-dialog__window-actions {\n  padding: 1.5rem !important;\n}\n/*# sourceMappingURL=products.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ProductsComponent, [{
     type: Component,
-    args: [{ selector: "app-products", changeDetection: ChangeDetectionStrategy.Eager, imports: [
+    args: [{ selector: "app-products", imports: [
       FormsModule,
       IgxGridComponent,
       IgxColumnComponent,
@@ -249317,7 +249276,7 @@ var ProductsComponent = class _ProductsComponent {
 
 <section class="grid-wrapper">
   <igx-grid #grid [data]="data" [primaryKey]="'sku'" [rowEditable]="true" [batchEditing]="true" [rowSelection]='selectionMode' (mouseleave)="onMouseLeave(actionstrip)"
-    (mouseover)="onMouseOver($event, grid, actionstrip)" [groupingExpressions]='expr'>
+     [groupingExpressions]='expr'>
     <igx-column field="product" header="Product" [dataType]="'string'" [groupable]="true" width="30%"></igx-column>
     <igx-column field="sku" header="SKU" [groupable]="true"></igx-column>
     <igx-column field="supplier" header="Supplier" [dataType]="'string'" [groupable]="true" width="10%"></igx-column>
@@ -249383,24 +249342,10 @@ var ProductsComponent = class _ProductsComponent {
   </form>
 </igx-dialog>
 `, styles: ["/* src/app/products/products.component.scss */\n.danger-color {\n  color: var(--ig-error-500);\n}\n.warn-color {\n  color: var(--ig-warn-500);\n}\n.success-color {\n  color: var(--ig-success-500);\n}\n:host {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n}\nigx-divider {\n  min-height: 1px;\n}\nigx-grid {\n  --ig-size: var(--ig-size-medium);\n  --ig-grid-header-background: var(--ig-gray-100);\n  --ig-grid-grouparea-background: var(--ig-gray-100);\n  --ig-grid-summary-background-color: var(--ig-gray-100);\n}\nigx-grid ::ng-deep .igx-grid__summaries--body {\n  background-color: var(--ig-gray-100);\n}\n.filtering-buttons-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-bottom: 0.6666666667rem;\n}\n.filtering-buttons-row > * {\n  margin-right: 0.25rem;\n  margin-bottom: 0.5rem;\n}\n.search-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 1rem;\n  margin-top: 1.3333333333rem;\n}\n.search-row > * {\n  margin-bottom: 1rem;\n}\n.search-row__input {\n  flex: 1;\n  max-width: 37.5rem;\n  min-width: 15.625rem;\n}\n.filter-section {\n  display: flex;\n  flex-direction: column;\n}\n.grid-wrapper {\n  flex: 1;\n  height: calc(100% - 200px);\n}\n.row-selector-checkbox {\n  padding-left: 5px;\n}\n.group-label {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  line-height: 1rem;\n  padding-left: 16px;\n}\n.group-label__icon,\n.group-label__column-name,\n.group-label__text,\n.group-label__count-badge {\n  margin-right: 4px;\n}\n.dialog-form {\n  min-width: 300px;\n  padding: 0 1.5rem 1.5rem 1.5rem;\n}\n.dialog-form > * {\n  margin-bottom: 1rem;\n}\n.dialog-form > *:last-of-type {\n  margin-bottom: 0;\n}\n::ng-deep .igx-dialog__window-actions {\n  padding: 1.5rem !important;\n}\n/*# sourceMappingURL=products.component.css.map */\n"] }]
-  }], () => [], { grid: [{
-    type: ViewChild,
-    args: ["grid", { read: IgxGridComponent, static: true }]
-  }], actionStrip: [{
-    type: ViewChild,
-    args: ["actionstrip"]
-  }], dialog: [{
-    type: ViewChild,
-    args: ["dialogAdd", { read: IgxDialogComponent, static: true }]
-  }], toast: [{
-    type: ViewChild,
-    args: ["toast", { read: IgxToastComponent, static: false }]
-  }], sku: [{
-    type: Input
-  }] });
+  }], () => [], { grid: [{ type: ViewChild, args: ["grid", __spreadProps(__spreadValues({}, { read: IgxGridComponent }), { isSignal: true })] }], dialog: [{ type: ViewChild, args: ["dialogAdd", __spreadProps(__spreadValues({}, { read: IgxDialogComponent }), { isSignal: true })] }], sku: [{ type: Input, args: [{ isSignal: true, alias: "sku", required: false }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ProductsComponent, { className: "ProductsComponent", filePath: "src/app/products/products.component.ts", lineNumber: 75 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ProductsComponent, { className: "ProductsComponent", filePath: "src/app/products/products.component.ts", lineNumber: 74 });
 })();
 
 // src/app/app.routes.ts
@@ -249518,15 +249463,7 @@ var MainNavigationComponent = class _MainNavigationComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _MainNavigationComponent, selectors: [["app-main-navigation"]], viewQuery: function MainNavigationComponent_Query(rf, ctx) {
-      if (rf & 1) {
-        \u0275\u0275viewQuery(IgxNavigationDrawerComponent, 7);
-      }
-      if (rf & 2) {
-        let _t;
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.drawer = _t.first);
-      }
-    }, decls: 4, vars: 3, consts: [["drawer", ""], ["rla", "routerLinkActive"], ["tooltipExpandRef", "tooltip"], ["rlaMini", "routerLinkActive"], ["tooltipLinkRef", "tooltip"], ["id", "main-navigation", "width", "190px", 3, "isOpen", "pin", "pinThreshold"], ["igxDrawer", ""], ["igxDrawerMini", ""], ["igxDrawerItem", "", 1, "logo"], ["xmlns", "http://www.w3.org/2000/svg", "width", "130", "height", "38", "viewBox", "0 0 130 38", 1, "logo__image"], ["width", "130", "height", "38", 1, "a"], ["d", "M36,1H0V37H36ZM2,3H34V35H2ZM8.757,14.322a1.7,1.7,0,0,0,1.216-.386,1.418,1.418,0,0,0,.4-1.079q0-1.455-1.621-1.455T7.136,12.857Q7.136,14.323,8.757,14.322Zm1.484,1.357H7.263V26.6h2.978ZM22.419,26.6,26.1,15.416h.087q-.117,2.7-.131,3.32t-.015,1.1V26.6h2.822V12.32H24.743L21.159,23.239H21.1L17.722,12.32H13.6V26.6h2.705V19.957q0-1.143-.186-4.561h.088l3.438,11.2Z", 1, "b"], ["d", "M46.258,5.688q0-1.457,1.621-1.455T49.5,5.688A1.421,1.421,0,0,1,49.1,6.767a1.705,1.705,0,0,1-1.216.386Q46.258,7.153,46.258,5.688Zm3.1,13.74H46.385V8.51h2.978Zm9.405,0L55.33,8.227h-.088q.186,3.419.186,4.56v6.641h-2.7V5.151h4.121l3.379,10.918h.058L63.865,5.151h4.121V19.428H65.164V12.67q0-.478.015-1.1t.131-3.321h-.087L61.541,19.428Zm19.511,0L77.7,17.944h-.078a4.4,4.4,0,0,1-1.548,1.313A5.01,5.01,0,0,1,74,19.623a3.355,3.355,0,0,1-2.475-.9,3.448,3.448,0,0,1-.9-2.559A2.882,2.882,0,0,1,71.838,13.6a7.035,7.035,0,0,1,3.667-.913l1.9-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.748,7.748,0,0,0-3.076.791l-.987-2.011a8.873,8.873,0,0,1,4.18-.987,5.205,5.205,0,0,1,3.369.957,3.54,3.54,0,0,1,1.172,2.911v7.275ZM77.4,14.369l-1.152.039a3.692,3.692,0,0,0-1.934.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.446,1.259a2.288,2.288,0,0,0,1.655-.595,2.094,2.094,0,0,0,.62-1.582Zm16.1,5.059H90.525V13.051a3.061,3.061,0,0,0-.42-1.772,1.525,1.525,0,0,0-1.338-.591,2.013,2.013,0,0,0-1.807.835,5.177,5.177,0,0,0-.556,2.768v5.137H83.425V8.51H85.7l.4,1.4h.166a3.146,3.146,0,0,1,1.372-1.2,4.675,4.675,0,0,1,1.987-.405,3.817,3.817,0,0,1,2.891,1.03,4.137,4.137,0,0,1,.986,2.974Zm10,0-.576-1.484h-.078a4.4,4.4,0,0,1-1.548,1.313,5,5,0,0,1-2.075.366,3.358,3.358,0,0,1-2.476-.9,3.452,3.452,0,0,1-.9-2.559A2.88,2.88,0,0,1,97.063,13.6a7.033,7.033,0,0,1,3.667-.913l1.895-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.752,7.752,0,0,0-3.076.791l-.986-2.011a8.869,8.869,0,0,1,4.179-.987,5.21,5.21,0,0,1,3.37.957,3.539,3.539,0,0,1,1.171,2.911v7.275Zm-.878-5.059-1.153.039a3.688,3.688,0,0,0-1.933.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.445,1.259A2.286,2.286,0,0,0,102,16.85a2.1,2.1,0,0,0,.621-1.582ZM118.152,8.51v1.514l-1.709.439a2.983,2.983,0,0,1,.469,1.641,3.312,3.312,0,0,1-1.226,2.739,5.309,5.309,0,0,1-3.4.981l-.537-.029-.44-.049a.992.992,0,0,0-.459.782q0,.644,1.641.644h1.855a4.228,4.228,0,0,1,2.74.772,2.759,2.759,0,0,1,.942,2.265,3.36,3.36,0,0,1-1.6,2.97,8.316,8.316,0,0,1-4.585,1.055,6.344,6.344,0,0,1-3.491-.8,2.526,2.526,0,0,1-1.206-2.232,2.337,2.337,0,0,1,.615-1.65,3.494,3.494,0,0,1,1.807-.947,2,2,0,0,1-.8-.64,1.57,1.57,0,0,1,.02-1.982,4.152,4.152,0,0,1,1.045-.816,2.922,2.922,0,0,1-1.363-1.191,3.631,3.631,0,0,1-.5-1.934,3.413,3.413,0,0,1,1.162-2.764,5.033,5.033,0,0,1,3.321-.976,8.576,8.576,0,0,1,1.089.083q.63.082.805.122Zm-8.428,12.461a1.081,1.081,0,0,0,.591.967,3.24,3.24,0,0,0,1.655.352,5.846,5.846,0,0,0,2.51-.44,1.34,1.34,0,0,0,.908-1.2.85.85,0,0,0-.537-.85,4.4,4.4,0,0,0-1.66-.234h-1.543a2.337,2.337,0,0,0-1.372.385A1.192,1.192,0,0,0,109.724,20.971Zm1.084-8.887a2.224,2.224,0,0,0,.4,1.406,1.471,1.471,0,0,0,1.236.518,1.44,1.44,0,0,0,1.23-.518,2.279,2.279,0,0,0,.391-1.406q0-1.973-1.621-1.972Q110.808,10.112,110.808,12.084Zm14.082,7.539a5.634,5.634,0,0,1-4.121-1.455,5.512,5.512,0,0,1-1.484-4.121A6.056,6.056,0,0,1,120.657,9.8a4.883,4.883,0,0,1,3.794-1.5,4.806,4.806,0,0,1,3.6,1.318,4.985,4.985,0,0,1,1.289,3.643v1.445H122.3a2.867,2.867,0,0,0,.752,1.983,2.647,2.647,0,0,0,1.973.712,8.175,8.175,0,0,0,1.865-.2,9.314,9.314,0,0,0,1.836-.654v2.3a6.993,6.993,0,0,1-1.67.581A10.532,10.532,0,0,1,124.89,19.623Zm-.42-9.2a1.886,1.886,0,0,0-1.484.6,2.765,2.765,0,0,0-.615,1.7h4.179a2.477,2.477,0,0,0-.576-1.7A1.948,1.948,0,0,0,124.47,10.424ZM50.775,32.459H46V23.893h4.775v.885H47v2.759h3.551v.879H47v3.153h3.779Zm2.725,0h-.973V23.342H53.5Zm4.775.117a2.951,2.951,0,0,1-2.247-.867,3.356,3.356,0,0,1-.823-2.408,3.724,3.724,0,0,1,.765-2.467,2.539,2.539,0,0,1,2.053-.914,2.425,2.425,0,0,1,1.911.794,3.047,3.047,0,0,1,.7,2.1v.615H56.213a2.546,2.546,0,0,0,.571,1.717,1.979,1.979,0,0,0,1.527.586,5.169,5.169,0,0,0,2.05-.434v.867a5.144,5.144,0,0,1-.975.32A5.527,5.527,0,0,1,58.275,32.576Zm-.263-5.841a1.592,1.592,0,0,0-1.234.5,2.33,2.33,0,0,0-.542,1.395h3.358a2.141,2.141,0,0,0-.41-1.409A1.445,1.445,0,0,0,58.012,26.735Zm6.849,5.841a2.742,2.742,0,0,1-2.159-.858,3.529,3.529,0,0,1-.764-2.429,3.638,3.638,0,0,1,.776-2.49,2.8,2.8,0,0,1,2.212-.879,4.351,4.351,0,0,1,.925.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.178,3.178,0,0,0-.674-.085q-1.956,0-1.957,2.5a2.967,2.967,0,0,0,.478,1.816,1.661,1.661,0,0,0,1.415.633,4.317,4.317,0,0,0,1.646-.346v.861A3.506,3.506,0,0,1,64.861,32.576Zm5.221-.8a3.241,3.241,0,0,0,.5-.038,3.142,3.142,0,0,0,.38-.08V32.4a1.82,1.82,0,0,1-.464.126,3.529,3.529,0,0,1-.555.049q-1.863,0-1.863-1.963v-3.82h-.92v-.469l.92-.4.41-1.371h.562v1.488h1.864v.756H69.05v3.779a1.3,1.3,0,0,0,.276.891A.957.957,0,0,0,70.082,31.774Zm5.091-5.854a3.88,3.88,0,0,1,.768.07l-.135.9a3.283,3.283,0,0,0-.7-.088,1.708,1.708,0,0,0-1.332.633,2.309,2.309,0,0,0-.555,1.576v3.445h-.972V26.037h.8l.112,1.19h.047a2.823,2.823,0,0,1,.861-.967A1.935,1.935,0,0,1,75.173,25.92Zm7.512,3.322a3.547,3.547,0,0,1-.791,2.453,2.788,2.788,0,0,1-2.186.881,2.891,2.891,0,0,1-1.529-.4,2.665,2.665,0,0,1-1.031-1.16,4.048,4.048,0,0,1-.363-1.77A3.533,3.533,0,0,1,77.57,26.8a2.776,2.776,0,0,1,2.18-.876,2.717,2.717,0,0,1,2.142.9A3.526,3.526,0,0,1,82.685,29.242Zm-4.893,0a3.046,3.046,0,0,0,.493,1.875,1.953,1.953,0,0,0,2.9,0,3.031,3.031,0,0,0,.494-1.878,2.984,2.984,0,0,0-.494-1.86,1.741,1.741,0,0,0-1.463-.636,1.71,1.71,0,0,0-1.441.627A3.018,3.018,0,0,0,77.792,29.242Zm10.993,3.217V28.305a1.672,1.672,0,0,0-.358-1.172,1.454,1.454,0,0,0-1.119-.387,1.845,1.845,0,0,0-1.476.545,2.748,2.748,0,0,0-.469,1.8v3.369H84.39V26.037h.791l.158.879h.047a1.99,1.99,0,0,1,.838-.735,2.719,2.719,0,0,1,1.2-.261,2.437,2.437,0,0,1,1.746.56,2.379,2.379,0,0,1,.586,1.79v4.189ZM91.673,24.3a.646.646,0,0,1,.164-.489.609.609,0,0,1,.815,0,.634.634,0,0,1,.17.486.644.644,0,0,1-.17.489.6.6,0,0,1-.815,0A.658.658,0,0,1,91.673,24.3Zm1.055,8.162h-.973V26.037h.973Zm4.629.117a2.737,2.737,0,0,1-2.158-.858,3.529,3.529,0,0,1-.766-2.429,3.643,3.643,0,0,1,.777-2.49,2.794,2.794,0,0,1,2.211-.879,4.346,4.346,0,0,1,.926.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.185,3.185,0,0,0-.674-.085q-1.957,0-1.957,2.5a2.974,2.974,0,0,0,.478,1.816,1.66,1.66,0,0,0,1.414.633,4.318,4.318,0,0,0,1.647-.346v.861A3.506,3.506,0,0,1,97.357,32.576Zm7.289-1.869a1.609,1.609,0,0,1-.668,1.383,3.14,3.14,0,0,1-1.875.486,4.069,4.069,0,0,1-1.992-.4v-.9a4.825,4.825,0,0,0,.994.369,4.127,4.127,0,0,0,1.021.135,2.308,2.308,0,0,0,1.172-.244.837.837,0,0,0,.086-1.382,5.106,5.106,0,0,0-1.269-.63,6.887,6.887,0,0,1-1.274-.583,1.739,1.739,0,0,1-.562-.566,1.476,1.476,0,0,1-.186-.756,1.441,1.441,0,0,1,.639-1.239,2.975,2.975,0,0,1,1.752-.454,5.13,5.13,0,0,1,2.027.422l-.345.791a4.649,4.649,0,0,0-1.752-.4,2.021,2.021,0,0,0-1.043.216.67.67,0,0,0-.352.6.726.726,0,0,0,.133.439,1.275,1.275,0,0,0,.424.346,9.316,9.316,0,0,0,1.125.475,4.2,4.2,0,0,1,1.545.838A1.477,1.477,0,0,1,104.646,30.707Z", 1, "c"], ["igxDrawerItem", "", "routerLinkActive", "", "igxRipple", "", 3, "routerLink", "active"], ["igxToggleAction", "main-navigation", 1, "fab-toggle"], [1, "fab-toggle__text"], ["igxIconButton", "flat"], ["family", "material"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 36 36", 1, "logo__image", "logo__image--mobile"], ["igxDrawerItem", "", "routerLinkActive", "", "igxRipple", "", 3, "igxTooltipTarget", "routerLink", "active"], [1, "fab-toggle", 3, "igxTooltipTarget"], ["igxIconButton", "flat", "igxToggleAction", "main-navigation"], ["igxTooltip", ""]], template: function MainNavigationComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _MainNavigationComponent, selectors: [["app-main-navigation"]], decls: 4, vars: 3, consts: [["drawer", ""], ["rla", "routerLinkActive"], ["tooltipExpandRef", "tooltip"], ["rlaMini", "routerLinkActive"], ["tooltipLinkRef", "tooltip"], ["id", "main-navigation", "width", "190px", 3, "isOpen", "pin", "pinThreshold"], ["igxDrawer", ""], ["igxDrawerMini", ""], ["igxDrawerItem", "", 1, "logo"], ["xmlns", "http://www.w3.org/2000/svg", "width", "130", "height", "38", "viewBox", "0 0 130 38", 1, "logo__image"], ["width", "130", "height", "38", 1, "a"], ["d", "M36,1H0V37H36ZM2,3H34V35H2ZM8.757,14.322a1.7,1.7,0,0,0,1.216-.386,1.418,1.418,0,0,0,.4-1.079q0-1.455-1.621-1.455T7.136,12.857Q7.136,14.323,8.757,14.322Zm1.484,1.357H7.263V26.6h2.978ZM22.419,26.6,26.1,15.416h.087q-.117,2.7-.131,3.32t-.015,1.1V26.6h2.822V12.32H24.743L21.159,23.239H21.1L17.722,12.32H13.6V26.6h2.705V19.957q0-1.143-.186-4.561h.088l3.438,11.2Z", 1, "b"], ["d", "M46.258,5.688q0-1.457,1.621-1.455T49.5,5.688A1.421,1.421,0,0,1,49.1,6.767a1.705,1.705,0,0,1-1.216.386Q46.258,7.153,46.258,5.688Zm3.1,13.74H46.385V8.51h2.978Zm9.405,0L55.33,8.227h-.088q.186,3.419.186,4.56v6.641h-2.7V5.151h4.121l3.379,10.918h.058L63.865,5.151h4.121V19.428H65.164V12.67q0-.478.015-1.1t.131-3.321h-.087L61.541,19.428Zm19.511,0L77.7,17.944h-.078a4.4,4.4,0,0,1-1.548,1.313A5.01,5.01,0,0,1,74,19.623a3.355,3.355,0,0,1-2.475-.9,3.448,3.448,0,0,1-.9-2.559A2.882,2.882,0,0,1,71.838,13.6a7.035,7.035,0,0,1,3.667-.913l1.9-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.748,7.748,0,0,0-3.076.791l-.987-2.011a8.873,8.873,0,0,1,4.18-.987,5.205,5.205,0,0,1,3.369.957,3.54,3.54,0,0,1,1.172,2.911v7.275ZM77.4,14.369l-1.152.039a3.692,3.692,0,0,0-1.934.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.446,1.259a2.288,2.288,0,0,0,1.655-.595,2.094,2.094,0,0,0,.62-1.582Zm16.1,5.059H90.525V13.051a3.061,3.061,0,0,0-.42-1.772,1.525,1.525,0,0,0-1.338-.591,2.013,2.013,0,0,0-1.807.835,5.177,5.177,0,0,0-.556,2.768v5.137H83.425V8.51H85.7l.4,1.4h.166a3.146,3.146,0,0,1,1.372-1.2,4.675,4.675,0,0,1,1.987-.405,3.817,3.817,0,0,1,2.891,1.03,4.137,4.137,0,0,1,.986,2.974Zm10,0-.576-1.484h-.078a4.4,4.4,0,0,1-1.548,1.313,5,5,0,0,1-2.075.366,3.358,3.358,0,0,1-2.476-.9,3.452,3.452,0,0,1-.9-2.559A2.88,2.88,0,0,1,97.063,13.6a7.033,7.033,0,0,1,3.667-.913l1.895-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.752,7.752,0,0,0-3.076.791l-.986-2.011a8.869,8.869,0,0,1,4.179-.987,5.21,5.21,0,0,1,3.37.957,3.539,3.539,0,0,1,1.171,2.911v7.275Zm-.878-5.059-1.153.039a3.688,3.688,0,0,0-1.933.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.445,1.259A2.286,2.286,0,0,0,102,16.85a2.1,2.1,0,0,0,.621-1.582ZM118.152,8.51v1.514l-1.709.439a2.983,2.983,0,0,1,.469,1.641,3.312,3.312,0,0,1-1.226,2.739,5.309,5.309,0,0,1-3.4.981l-.537-.029-.44-.049a.992.992,0,0,0-.459.782q0,.644,1.641.644h1.855a4.228,4.228,0,0,1,2.74.772,2.759,2.759,0,0,1,.942,2.265,3.36,3.36,0,0,1-1.6,2.97,8.316,8.316,0,0,1-4.585,1.055,6.344,6.344,0,0,1-3.491-.8,2.526,2.526,0,0,1-1.206-2.232,2.337,2.337,0,0,1,.615-1.65,3.494,3.494,0,0,1,1.807-.947,2,2,0,0,1-.8-.64,1.57,1.57,0,0,1,.02-1.982,4.152,4.152,0,0,1,1.045-.816,2.922,2.922,0,0,1-1.363-1.191,3.631,3.631,0,0,1-.5-1.934,3.413,3.413,0,0,1,1.162-2.764,5.033,5.033,0,0,1,3.321-.976,8.576,8.576,0,0,1,1.089.083q.63.082.805.122Zm-8.428,12.461a1.081,1.081,0,0,0,.591.967,3.24,3.24,0,0,0,1.655.352,5.846,5.846,0,0,0,2.51-.44,1.34,1.34,0,0,0,.908-1.2.85.85,0,0,0-.537-.85,4.4,4.4,0,0,0-1.66-.234h-1.543a2.337,2.337,0,0,0-1.372.385A1.192,1.192,0,0,0,109.724,20.971Zm1.084-8.887a2.224,2.224,0,0,0,.4,1.406,1.471,1.471,0,0,0,1.236.518,1.44,1.44,0,0,0,1.23-.518,2.279,2.279,0,0,0,.391-1.406q0-1.973-1.621-1.972Q110.808,10.112,110.808,12.084Zm14.082,7.539a5.634,5.634,0,0,1-4.121-1.455,5.512,5.512,0,0,1-1.484-4.121A6.056,6.056,0,0,1,120.657,9.8a4.883,4.883,0,0,1,3.794-1.5,4.806,4.806,0,0,1,3.6,1.318,4.985,4.985,0,0,1,1.289,3.643v1.445H122.3a2.867,2.867,0,0,0,.752,1.983,2.647,2.647,0,0,0,1.973.712,8.175,8.175,0,0,0,1.865-.2,9.314,9.314,0,0,0,1.836-.654v2.3a6.993,6.993,0,0,1-1.67.581A10.532,10.532,0,0,1,124.89,19.623Zm-.42-9.2a1.886,1.886,0,0,0-1.484.6,2.765,2.765,0,0,0-.615,1.7h4.179a2.477,2.477,0,0,0-.576-1.7A1.948,1.948,0,0,0,124.47,10.424ZM50.775,32.459H46V23.893h4.775v.885H47v2.759h3.551v.879H47v3.153h3.779Zm2.725,0h-.973V23.342H53.5Zm4.775.117a2.951,2.951,0,0,1-2.247-.867,3.356,3.356,0,0,1-.823-2.408,3.724,3.724,0,0,1,.765-2.467,2.539,2.539,0,0,1,2.053-.914,2.425,2.425,0,0,1,1.911.794,3.047,3.047,0,0,1,.7,2.1v.615H56.213a2.546,2.546,0,0,0,.571,1.717,1.979,1.979,0,0,0,1.527.586,5.169,5.169,0,0,0,2.05-.434v.867a5.144,5.144,0,0,1-.975.32A5.527,5.527,0,0,1,58.275,32.576Zm-.263-5.841a1.592,1.592,0,0,0-1.234.5,2.33,2.33,0,0,0-.542,1.395h3.358a2.141,2.141,0,0,0-.41-1.409A1.445,1.445,0,0,0,58.012,26.735Zm6.849,5.841a2.742,2.742,0,0,1-2.159-.858,3.529,3.529,0,0,1-.764-2.429,3.638,3.638,0,0,1,.776-2.49,2.8,2.8,0,0,1,2.212-.879,4.351,4.351,0,0,1,.925.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.178,3.178,0,0,0-.674-.085q-1.956,0-1.957,2.5a2.967,2.967,0,0,0,.478,1.816,1.661,1.661,0,0,0,1.415.633,4.317,4.317,0,0,0,1.646-.346v.861A3.506,3.506,0,0,1,64.861,32.576Zm5.221-.8a3.241,3.241,0,0,0,.5-.038,3.142,3.142,0,0,0,.38-.08V32.4a1.82,1.82,0,0,1-.464.126,3.529,3.529,0,0,1-.555.049q-1.863,0-1.863-1.963v-3.82h-.92v-.469l.92-.4.41-1.371h.562v1.488h1.864v.756H69.05v3.779a1.3,1.3,0,0,0,.276.891A.957.957,0,0,0,70.082,31.774Zm5.091-5.854a3.88,3.88,0,0,1,.768.07l-.135.9a3.283,3.283,0,0,0-.7-.088,1.708,1.708,0,0,0-1.332.633,2.309,2.309,0,0,0-.555,1.576v3.445h-.972V26.037h.8l.112,1.19h.047a2.823,2.823,0,0,1,.861-.967A1.935,1.935,0,0,1,75.173,25.92Zm7.512,3.322a3.547,3.547,0,0,1-.791,2.453,2.788,2.788,0,0,1-2.186.881,2.891,2.891,0,0,1-1.529-.4,2.665,2.665,0,0,1-1.031-1.16,4.048,4.048,0,0,1-.363-1.77A3.533,3.533,0,0,1,77.57,26.8a2.776,2.776,0,0,1,2.18-.876,2.717,2.717,0,0,1,2.142.9A3.526,3.526,0,0,1,82.685,29.242Zm-4.893,0a3.046,3.046,0,0,0,.493,1.875,1.953,1.953,0,0,0,2.9,0,3.031,3.031,0,0,0,.494-1.878,2.984,2.984,0,0,0-.494-1.86,1.741,1.741,0,0,0-1.463-.636,1.71,1.71,0,0,0-1.441.627A3.018,3.018,0,0,0,77.792,29.242Zm10.993,3.217V28.305a1.672,1.672,0,0,0-.358-1.172,1.454,1.454,0,0,0-1.119-.387,1.845,1.845,0,0,0-1.476.545,2.748,2.748,0,0,0-.469,1.8v3.369H84.39V26.037h.791l.158.879h.047a1.99,1.99,0,0,1,.838-.735,2.719,2.719,0,0,1,1.2-.261,2.437,2.437,0,0,1,1.746.56,2.379,2.379,0,0,1,.586,1.79v4.189ZM91.673,24.3a.646.646,0,0,1,.164-.489.609.609,0,0,1,.815,0,.634.634,0,0,1,.17.486.644.644,0,0,1-.17.489.6.6,0,0,1-.815,0A.658.658,0,0,1,91.673,24.3Zm1.055,8.162h-.973V26.037h.973Zm4.629.117a2.737,2.737,0,0,1-2.158-.858,3.529,3.529,0,0,1-.766-2.429,3.643,3.643,0,0,1,.777-2.49,2.794,2.794,0,0,1,2.211-.879,4.346,4.346,0,0,1,.926.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.185,3.185,0,0,0-.674-.085q-1.957,0-1.957,2.5a2.974,2.974,0,0,0,.478,1.816,1.66,1.66,0,0,0,1.414.633,4.318,4.318,0,0,0,1.647-.346v.861A3.506,3.506,0,0,1,97.357,32.576Zm7.289-1.869a1.609,1.609,0,0,1-.668,1.383,3.14,3.14,0,0,1-1.875.486,4.069,4.069,0,0,1-1.992-.4v-.9a4.825,4.825,0,0,0,.994.369,4.127,4.127,0,0,0,1.021.135,2.308,2.308,0,0,0,1.172-.244.837.837,0,0,0,.086-1.382,5.106,5.106,0,0,0-1.269-.63,6.887,6.887,0,0,1-1.274-.583,1.739,1.739,0,0,1-.562-.566,1.476,1.476,0,0,1-.186-.756,1.441,1.441,0,0,1,.639-1.239,2.975,2.975,0,0,1,1.752-.454,5.13,5.13,0,0,1,2.027.422l-.345.791a4.649,4.649,0,0,0-1.752-.4,2.021,2.021,0,0,0-1.043.216.67.67,0,0,0-.352.6.726.726,0,0,0,.133.439,1.275,1.275,0,0,0,.424.346,9.316,9.316,0,0,0,1.125.475,4.2,4.2,0,0,1,1.545.838A1.477,1.477,0,0,1,104.646,30.707Z", 1, "c"], ["igxDrawerItem", "", "routerLinkActive", "", "igxRipple", "", 3, "routerLink", "active"], ["igxToggleAction", "main-navigation", 1, "fab-toggle"], [1, "fab-toggle__text"], ["igxIconButton", "flat"], ["family", "material"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 36 36", 1, "logo__image", "logo__image--mobile"], ["igxDrawerItem", "", "routerLinkActive", "", "igxRipple", "", 3, "igxTooltipTarget", "routerLink", "active"], [1, "fab-toggle", 3, "igxTooltipTarget"], ["igxIconButton", "flat", "igxToggleAction", "main-navigation"], ["igxTooltip", ""]], template: function MainNavigationComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "igx-nav-drawer", 5, 0);
         \u0275\u0275template(2, MainNavigationComponent_ng_template_2_Template, 15, 0, "ng-template", 6)(3, MainNavigationComponent_ng_template_3_Template, 16, 1, "ng-template", 7);
@@ -249548,13 +249485,13 @@ var MainNavigationComponent = class _MainNavigationComponent {
       IgxToggleActionDirective,
       IgxTooltipDirective,
       IgxTooltipTargetDirective
-    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  max-width: 14.25rem;\n}\n.a[_ngcontent-%COMP%] {\n  fill: none;\n}\n.b[_ngcontent-%COMP%] {\n  fill: #FF9801;\n}\n.c[_ngcontent-%COMP%] {\n  fill: currentColor;\n}\n.fab-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  position: absolute;\n  left: 0;\n  right: 0;\n  margin: 0 auto;\n  bottom: 2rem;\n}\n.fab-toggle__text[_ngcontent-%COMP%] {\n  font-size: 0.75rem;\n  margin-right: 0.5rem;\n  color: inherit;\n  cursor: pointer;\n}\n.fab-toggle[_ngcontent-%COMP%]     .igx-icon-button {\n  color: inherit;\n}\n.logo[_ngcontent-%COMP%] {\n  min-height: 56px;\n  margin-top: 0 !important;\n  cursor: default;\n}\n.logo[_ngcontent-%COMP%]:hover, \n.logo[_ngcontent-%COMP%]:focus {\n  background: transparent;\n}\n.logo__image[_ngcontent-%COMP%] {\n  width: 8.125rem;\n  height: 2.375rem;\n}\n.logo__image--mobile[_ngcontent-%COMP%] {\n  width: 2.25rem;\n  height: 2.25rem;\n}\n/*# sourceMappingURL=main-navigation.component.css.map */"], changeDetection: 1 });
+    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  max-width: 14.25rem;\n}\n.a[_ngcontent-%COMP%] {\n  fill: none;\n}\n.b[_ngcontent-%COMP%] {\n  fill: #FF9801;\n}\n.c[_ngcontent-%COMP%] {\n  fill: currentColor;\n}\n.fab-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  position: absolute;\n  left: 0;\n  right: 0;\n  margin: 0 auto;\n  bottom: 2rem;\n}\n.fab-toggle__text[_ngcontent-%COMP%] {\n  font-size: 0.75rem;\n  margin-right: 0.5rem;\n  color: inherit;\n  cursor: pointer;\n}\n.fab-toggle[_ngcontent-%COMP%]     .igx-icon-button {\n  color: inherit;\n}\n.logo[_ngcontent-%COMP%] {\n  min-height: 56px;\n  margin-top: 0 !important;\n  cursor: default;\n}\n.logo[_ngcontent-%COMP%]:hover, \n.logo[_ngcontent-%COMP%]:focus {\n  background: transparent;\n}\n.logo__image[_ngcontent-%COMP%] {\n  width: 8.125rem;\n  height: 2.375rem;\n}\n.logo__image--mobile[_ngcontent-%COMP%] {\n  width: 2.25rem;\n  height: 2.25rem;\n}\n/*# sourceMappingURL=main-navigation.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MainNavigationComponent, [{
     type: Component,
-    args: [{ selector: "app-main-navigation", changeDetection: ChangeDetectionStrategy.Eager, imports: [
+    args: [{ selector: "app-main-navigation", imports: [
       RouterLink,
       RouterLinkActive,
       IgxNavigationDrawerComponent,
@@ -249568,13 +249505,10 @@ var MainNavigationComponent = class _MainNavigationComponent {
       IgxTooltipDirective,
       IgxTooltipTargetDirective
     ], template: '<igx-nav-drawer id="main-navigation" width="190px" #drawer [isOpen]="true" [pin]="true" [pinThreshold]="0">\n  <ng-template igxDrawer>\n    <nav>\n      <h1 igxDrawerItem class="logo">\n        <svg class="logo__image" xmlns="http://www.w3.org/2000/svg" width="130" height="38" viewBox="0 0 130 38"><defs></defs><rect class="a" width="130" height="38"/><path class="b" d="M36,1H0V37H36ZM2,3H34V35H2ZM8.757,14.322a1.7,1.7,0,0,0,1.216-.386,1.418,1.418,0,0,0,.4-1.079q0-1.455-1.621-1.455T7.136,12.857Q7.136,14.323,8.757,14.322Zm1.484,1.357H7.263V26.6h2.978ZM22.419,26.6,26.1,15.416h.087q-.117,2.7-.131,3.32t-.015,1.1V26.6h2.822V12.32H24.743L21.159,23.239H21.1L17.722,12.32H13.6V26.6h2.705V19.957q0-1.143-.186-4.561h.088l3.438,11.2Z"/><path class="c" d="M46.258,5.688q0-1.457,1.621-1.455T49.5,5.688A1.421,1.421,0,0,1,49.1,6.767a1.705,1.705,0,0,1-1.216.386Q46.258,7.153,46.258,5.688Zm3.1,13.74H46.385V8.51h2.978Zm9.405,0L55.33,8.227h-.088q.186,3.419.186,4.56v6.641h-2.7V5.151h4.121l3.379,10.918h.058L63.865,5.151h4.121V19.428H65.164V12.67q0-.478.015-1.1t.131-3.321h-.087L61.541,19.428Zm19.511,0L77.7,17.944h-.078a4.4,4.4,0,0,1-1.548,1.313A5.01,5.01,0,0,1,74,19.623a3.355,3.355,0,0,1-2.475-.9,3.448,3.448,0,0,1-.9-2.559A2.882,2.882,0,0,1,71.838,13.6a7.035,7.035,0,0,1,3.667-.913l1.9-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.748,7.748,0,0,0-3.076.791l-.987-2.011a8.873,8.873,0,0,1,4.18-.987,5.205,5.205,0,0,1,3.369.957,3.54,3.54,0,0,1,1.172,2.911v7.275ZM77.4,14.369l-1.152.039a3.692,3.692,0,0,0-1.934.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.446,1.259a2.288,2.288,0,0,0,1.655-.595,2.094,2.094,0,0,0,.62-1.582Zm16.1,5.059H90.525V13.051a3.061,3.061,0,0,0-.42-1.772,1.525,1.525,0,0,0-1.338-.591,2.013,2.013,0,0,0-1.807.835,5.177,5.177,0,0,0-.556,2.768v5.137H83.425V8.51H85.7l.4,1.4h.166a3.146,3.146,0,0,1,1.372-1.2,4.675,4.675,0,0,1,1.987-.405,3.817,3.817,0,0,1,2.891,1.03,4.137,4.137,0,0,1,.986,2.974Zm10,0-.576-1.484h-.078a4.4,4.4,0,0,1-1.548,1.313,5,5,0,0,1-2.075.366,3.358,3.358,0,0,1-2.476-.9,3.452,3.452,0,0,1-.9-2.559A2.88,2.88,0,0,1,97.063,13.6a7.033,7.033,0,0,1,3.667-.913l1.895-.059v-.478a1.486,1.486,0,0,0-1.7-1.661,7.752,7.752,0,0,0-3.076.791l-.986-2.011a8.869,8.869,0,0,1,4.179-.987,5.21,5.21,0,0,1,3.37.957,3.539,3.539,0,0,1,1.171,2.911v7.275Zm-.878-5.059-1.153.039a3.688,3.688,0,0,0-1.933.469,1.474,1.474,0,0,0-.635,1.309q0,1.26,1.445,1.259A2.286,2.286,0,0,0,102,16.85a2.1,2.1,0,0,0,.621-1.582ZM118.152,8.51v1.514l-1.709.439a2.983,2.983,0,0,1,.469,1.641,3.312,3.312,0,0,1-1.226,2.739,5.309,5.309,0,0,1-3.4.981l-.537-.029-.44-.049a.992.992,0,0,0-.459.782q0,.644,1.641.644h1.855a4.228,4.228,0,0,1,2.74.772,2.759,2.759,0,0,1,.942,2.265,3.36,3.36,0,0,1-1.6,2.97,8.316,8.316,0,0,1-4.585,1.055,6.344,6.344,0,0,1-3.491-.8,2.526,2.526,0,0,1-1.206-2.232,2.337,2.337,0,0,1,.615-1.65,3.494,3.494,0,0,1,1.807-.947,2,2,0,0,1-.8-.64,1.57,1.57,0,0,1,.02-1.982,4.152,4.152,0,0,1,1.045-.816,2.922,2.922,0,0,1-1.363-1.191,3.631,3.631,0,0,1-.5-1.934,3.413,3.413,0,0,1,1.162-2.764,5.033,5.033,0,0,1,3.321-.976,8.576,8.576,0,0,1,1.089.083q.63.082.805.122Zm-8.428,12.461a1.081,1.081,0,0,0,.591.967,3.24,3.24,0,0,0,1.655.352,5.846,5.846,0,0,0,2.51-.44,1.34,1.34,0,0,0,.908-1.2.85.85,0,0,0-.537-.85,4.4,4.4,0,0,0-1.66-.234h-1.543a2.337,2.337,0,0,0-1.372.385A1.192,1.192,0,0,0,109.724,20.971Zm1.084-8.887a2.224,2.224,0,0,0,.4,1.406,1.471,1.471,0,0,0,1.236.518,1.44,1.44,0,0,0,1.23-.518,2.279,2.279,0,0,0,.391-1.406q0-1.973-1.621-1.972Q110.808,10.112,110.808,12.084Zm14.082,7.539a5.634,5.634,0,0,1-4.121-1.455,5.512,5.512,0,0,1-1.484-4.121A6.056,6.056,0,0,1,120.657,9.8a4.883,4.883,0,0,1,3.794-1.5,4.806,4.806,0,0,1,3.6,1.318,4.985,4.985,0,0,1,1.289,3.643v1.445H122.3a2.867,2.867,0,0,0,.752,1.983,2.647,2.647,0,0,0,1.973.712,8.175,8.175,0,0,0,1.865-.2,9.314,9.314,0,0,0,1.836-.654v2.3a6.993,6.993,0,0,1-1.67.581A10.532,10.532,0,0,1,124.89,19.623Zm-.42-9.2a1.886,1.886,0,0,0-1.484.6,2.765,2.765,0,0,0-.615,1.7h4.179a2.477,2.477,0,0,0-.576-1.7A1.948,1.948,0,0,0,124.47,10.424ZM50.775,32.459H46V23.893h4.775v.885H47v2.759h3.551v.879H47v3.153h3.779Zm2.725,0h-.973V23.342H53.5Zm4.775.117a2.951,2.951,0,0,1-2.247-.867,3.356,3.356,0,0,1-.823-2.408,3.724,3.724,0,0,1,.765-2.467,2.539,2.539,0,0,1,2.053-.914,2.425,2.425,0,0,1,1.911.794,3.047,3.047,0,0,1,.7,2.1v.615H56.213a2.546,2.546,0,0,0,.571,1.717,1.979,1.979,0,0,0,1.527.586,5.169,5.169,0,0,0,2.05-.434v.867a5.144,5.144,0,0,1-.975.32A5.527,5.527,0,0,1,58.275,32.576Zm-.263-5.841a1.592,1.592,0,0,0-1.234.5,2.33,2.33,0,0,0-.542,1.395h3.358a2.141,2.141,0,0,0-.41-1.409A1.445,1.445,0,0,0,58.012,26.735Zm6.849,5.841a2.742,2.742,0,0,1-2.159-.858,3.529,3.529,0,0,1-.764-2.429,3.638,3.638,0,0,1,.776-2.49,2.8,2.8,0,0,1,2.212-.879,4.351,4.351,0,0,1,.925.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.178,3.178,0,0,0-.674-.085q-1.956,0-1.957,2.5a2.967,2.967,0,0,0,.478,1.816,1.661,1.661,0,0,0,1.415.633,4.317,4.317,0,0,0,1.646-.346v.861A3.506,3.506,0,0,1,64.861,32.576Zm5.221-.8a3.241,3.241,0,0,0,.5-.038,3.142,3.142,0,0,0,.38-.08V32.4a1.82,1.82,0,0,1-.464.126,3.529,3.529,0,0,1-.555.049q-1.863,0-1.863-1.963v-3.82h-.92v-.469l.92-.4.41-1.371h.562v1.488h1.864v.756H69.05v3.779a1.3,1.3,0,0,0,.276.891A.957.957,0,0,0,70.082,31.774Zm5.091-5.854a3.88,3.88,0,0,1,.768.07l-.135.9a3.283,3.283,0,0,0-.7-.088,1.708,1.708,0,0,0-1.332.633,2.309,2.309,0,0,0-.555,1.576v3.445h-.972V26.037h.8l.112,1.19h.047a2.823,2.823,0,0,1,.861-.967A1.935,1.935,0,0,1,75.173,25.92Zm7.512,3.322a3.547,3.547,0,0,1-.791,2.453,2.788,2.788,0,0,1-2.186.881,2.891,2.891,0,0,1-1.529-.4,2.665,2.665,0,0,1-1.031-1.16,4.048,4.048,0,0,1-.363-1.77A3.533,3.533,0,0,1,77.57,26.8a2.776,2.776,0,0,1,2.18-.876,2.717,2.717,0,0,1,2.142.9A3.526,3.526,0,0,1,82.685,29.242Zm-4.893,0a3.046,3.046,0,0,0,.493,1.875,1.953,1.953,0,0,0,2.9,0,3.031,3.031,0,0,0,.494-1.878,2.984,2.984,0,0,0-.494-1.86,1.741,1.741,0,0,0-1.463-.636,1.71,1.71,0,0,0-1.441.627A3.018,3.018,0,0,0,77.792,29.242Zm10.993,3.217V28.305a1.672,1.672,0,0,0-.358-1.172,1.454,1.454,0,0,0-1.119-.387,1.845,1.845,0,0,0-1.476.545,2.748,2.748,0,0,0-.469,1.8v3.369H84.39V26.037h.791l.158.879h.047a1.99,1.99,0,0,1,.838-.735,2.719,2.719,0,0,1,1.2-.261,2.437,2.437,0,0,1,1.746.56,2.379,2.379,0,0,1,.586,1.79v4.189ZM91.673,24.3a.646.646,0,0,1,.164-.489.609.609,0,0,1,.815,0,.634.634,0,0,1,.17.486.644.644,0,0,1-.17.489.6.6,0,0,1-.815,0A.658.658,0,0,1,91.673,24.3Zm1.055,8.162h-.973V26.037h.973Zm4.629.117a2.737,2.737,0,0,1-2.158-.858,3.529,3.529,0,0,1-.766-2.429,3.643,3.643,0,0,1,.777-2.49,2.794,2.794,0,0,1,2.211-.879,4.346,4.346,0,0,1,.926.1,3.028,3.028,0,0,1,.727.234l-.3.826a4.607,4.607,0,0,0-.7-.214,3.185,3.185,0,0,0-.674-.085q-1.957,0-1.957,2.5a2.974,2.974,0,0,0,.478,1.816,1.66,1.66,0,0,0,1.414.633,4.318,4.318,0,0,0,1.647-.346v.861A3.506,3.506,0,0,1,97.357,32.576Zm7.289-1.869a1.609,1.609,0,0,1-.668,1.383,3.14,3.14,0,0,1-1.875.486,4.069,4.069,0,0,1-1.992-.4v-.9a4.825,4.825,0,0,0,.994.369,4.127,4.127,0,0,0,1.021.135,2.308,2.308,0,0,0,1.172-.244.837.837,0,0,0,.086-1.382,5.106,5.106,0,0,0-1.269-.63,6.887,6.887,0,0,1-1.274-.583,1.739,1.739,0,0,1-.562-.566,1.476,1.476,0,0,1-.186-.756,1.441,1.441,0,0,1,.639-1.239,2.975,2.975,0,0,1,1.752-.454,5.13,5.13,0,0,1,2.027.422l-.345.791a4.649,4.649,0,0,0-1.752-.4,2.021,2.021,0,0,0-1.043.216.67.67,0,0,0-.352.6.726.726,0,0,0,.133.439,1.275,1.275,0,0,0,.424.346,9.316,9.316,0,0,0,1.125.475,4.2,4.2,0,0,1,1.545.838A1.477,1.477,0,0,1,104.646,30.707Z"/></svg>\n      </h1>\n      @for (item of mainNavItems; track item) {\n        <!-- `igxDrawerItem` host-binds .igx-nav-drawer__item--active from its own\n             `active` input, so letting routerLinkActive add that class directly\n             just gets it removed again on the next change detection run. Drive\n             the input from the directive instead. -->\n        <a\n          igxDrawerItem\n          [routerLink]="item.path"\n          routerLinkActive\n          #rla="routerLinkActive"\n          [active]="rla.isActive"\n          igxRipple\n          >\n          <igx-icon family="material">{{ item.icon }}</igx-icon>\n          <span>{{ item.text }}</span>\n        </a>\n      }\n      <div class="fab-toggle" igxToggleAction="main-navigation">\n        <span class="fab-toggle__text">Collapse</span>\n        <button igxIconButton="flat">\n          <igx-icon family="material">navigate_before</igx-icon>\n        </button>\n      </div>\n    </nav>\n  </ng-template>\n\n  <ng-template igxDrawerMini>\n    <nav>\n      <h1  class="logo" igxDrawerItem>\n        <svg class="logo__image logo__image--mobile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><defs><style>.a{fill:none;}.b{fill:#f2591c;}.c{fill:#fff;}</style></defs>\n        <path class="b" d="M36,1H0V37H36ZM2,3H34V35H2ZM8.757,14.322a1.7,1.7,0,0,0,1.216-.386,1.418,1.418,0,0,0,.4-1.079q0-1.455-1.621-1.455T7.136,12.857Q7.136,14.323,8.757,14.322Zm1.484,1.357H7.263V26.6h2.978ZM22.419,26.6,26.1,15.416h.087q-.117,2.7-.131,3.32t-.015,1.1V26.6h2.822V12.32H24.743L21.159,23.239H21.1L17.722,12.32H13.6V26.6h2.705V19.957q0-1.143-.186-4.561h.088l3.438,11.2Z"/>\n      </svg>\n    </h1>\n    @for (item of mainNavItems; track item) {\n      <a [igxTooltipTarget]="tooltipLinkRef"\n        igxDrawerItem\n        [routerLink]="item.path"\n        routerLinkActive\n        #rlaMini="routerLinkActive"\n        [active]="rlaMini.isActive"\n        igxRipple\n        >\n        <igx-icon family="material">{{ item.icon }}</igx-icon>\n        <div #tooltipLinkRef="tooltip" igxTooltip>\n          {{ item.text }}\n        </div>\n      </a>\n    }\n    <div class="fab-toggle" [igxTooltipTarget]="tooltipExpandRef">\n      <button igxIconButton="flat" igxToggleAction="main-navigation">\n        <igx-icon family="material">navigate_next</igx-icon>\n      </button>\n      <div #tooltipExpandRef="tooltip" igxTooltip>\n        Expand\n      </div>\n    </div>\n  </nav>\n</ng-template>\n</igx-nav-drawer>\n', styles: ["/* src/app/main-navigation/main-navigation.component.scss */\n.danger-color {\n  color: var(--ig-error-500);\n}\n.warn-color {\n  color: var(--ig-warn-500);\n}\n.success-color {\n  color: var(--ig-success-500);\n}\n:host {\n  max-width: 14.25rem;\n}\n.a {\n  fill: none;\n}\n.b {\n  fill: #FF9801;\n}\n.c {\n  fill: currentColor;\n}\n.fab-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  position: absolute;\n  left: 0;\n  right: 0;\n  margin: 0 auto;\n  bottom: 2rem;\n}\n.fab-toggle__text {\n  font-size: 0.75rem;\n  margin-right: 0.5rem;\n  color: inherit;\n  cursor: pointer;\n}\n.fab-toggle ::ng-deep .igx-icon-button {\n  color: inherit;\n}\n.logo {\n  min-height: 56px;\n  margin-top: 0 !important;\n  cursor: default;\n}\n.logo:hover,\n.logo:focus {\n  background: transparent;\n}\n.logo__image {\n  width: 8.125rem;\n  height: 2.375rem;\n}\n.logo__image--mobile {\n  width: 2.25rem;\n  height: 2.25rem;\n}\n/*# sourceMappingURL=main-navigation.component.css.map */\n"] }]
-  }], null, { drawer: [{
-    type: ViewChild,
-    args: [IgxNavigationDrawerComponent, { static: true }]
-  }] });
+  }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(MainNavigationComponent, { className: "MainNavigationComponent", filePath: "src/app/main-navigation/main-navigation.component.ts", lineNumber: 40 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(MainNavigationComponent, { className: "MainNavigationComponent", filePath: "src/app/main-navigation/main-navigation.component.ts", lineNumber: 39 });
 })();
 
 // node_modules/igniteui-angular/fesm2022/igniteui-angular-navbar.mjs
@@ -249857,8 +249791,8 @@ var IgxNavbarModule = class _IgxNavbarModule {
 // node_modules/igniteui-angular/fesm2022/igniteui-angular-avatar.mjs
 var _c034 = ["defaultTemplate"];
 var _c136 = ["imageTemplate"];
-var _c225 = ["initialsTemplate"];
-var _c320 = ["iconTemplate"];
+var _c221 = ["initialsTemplate"];
+var _c319 = ["iconTemplate"];
 var _c418 = ["*"];
 function IgxAvatarComponent_ng_template_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -250070,7 +250004,7 @@ var IgxAvatarComponent = class _IgxAvatarComponent {
       selectors: [["igx-avatar"]],
       viewQuery: function IgxAvatarComponent_Query(rf, ctx) {
         if (rf & 1) {
-          \u0275\u0275viewQuery(_c034, 7, TemplateRef)(_c136, 7, TemplateRef)(_c225, 7, TemplateRef)(_c320, 7, TemplateRef);
+          \u0275\u0275viewQuery(_c034, 7, TemplateRef)(_c136, 7, TemplateRef)(_c221, 7, TemplateRef)(_c319, 7, TemplateRef);
         }
         if (rf & 2) {
           let _t;
@@ -250303,17 +250237,15 @@ var ThemeService = class _ThemeService {
    * previous stylesheet is kept in the document until then, so the app is
    * never rendered unstyled while the new bundle is downloading.
    */
-  setTheme(id) {
-    return __async(this, null, function* () {
-      const theme = APP_THEMES.find((t54) => t54.id === id);
-      if (!theme) {
-        throw new Error(`Unknown theme '${id}'.`);
-      }
-      yield this.loadStylesheet(theme);
-      this.applyBodyClass(theme);
-      this._theme.set(theme);
-      localStorage.setItem(STORAGE_KEY, theme.id);
-    });
+  async setTheme(id) {
+    const theme = APP_THEMES.find((t54) => t54.id === id);
+    if (!theme) {
+      throw new Error(`Unknown theme '${id}'.`);
+    }
+    await this.loadStylesheet(theme);
+    this.applyBodyClass(theme);
+    this._theme.set(theme);
+    localStorage.setItem(STORAGE_KEY, theme.id);
   }
   /** Syncs the document with the restored theme on application start. */
   init() {
@@ -250398,6 +250330,10 @@ var UserNavigationComponent = class _UserNavigationComponent {
   constructor() {
     this.router = inject2(Router);
     this.themeService = inject2(ThemeService);
+    this.dropDown = viewChild.required("dropDown", __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "dropDown" } : (
+      /* istanbul ignore next */
+      {}
+    )), { read: IgxDropDownComponent }));
     this.title = "Products";
     this.themes = this.themeService.themes;
     this.theme = this.themeService.theme;
@@ -250435,16 +250371,14 @@ var UserNavigationComponent = class _UserNavigationComponent {
   onDropDownClosing(event) {
     event.cancel = this.isLoading();
   }
-  applyTheme(id) {
-    return __async(this, null, function* () {
-      this.isLoading.set(true);
-      try {
-        yield this.themeService.setTheme(id);
-        this.dropDown.close();
-      } finally {
-        this.isLoading.set(false);
-      }
-    });
+  async applyTheme(id) {
+    this.isLoading.set(true);
+    try {
+      await this.themeService.setTheme(id);
+      this.dropDown().close();
+    } finally {
+      this.isLoading.set(false);
+    }
   }
   handleRouteChange() {
     const routerPath = this.router.url.substring(1);
@@ -250458,13 +250392,12 @@ var UserNavigationComponent = class _UserNavigationComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _UserNavigationComponent, selectors: [["app-user-navigation"]], viewQuery: function UserNavigationComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c035, 7);
+        \u0275\u0275viewQuerySignal(ctx.dropDown, _c035, 5, IgxDropDownComponent);
       }
       if (rf & 2) {
-        let _t;
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.dropDown = _t.first);
+        \u0275\u0275queryAdvance();
       }
-    }, decls: 25, vars: 11, consts: [["dropDown", ""], ["outlet", "overlay-outlet"], [1, "user-nav", 3, "title", "isActionButtonVisible"], ["igxLayout", "", "igxLayoutDir", "row", "igxLayoutItemAlign", "center", 1, "user-nav__profile"], ["size", "small", "shape", "circle", "src", "https://picsum.photos/id/1005/200/300"], [1, "user-nav__profile-text"], [1, "user-nav__profile-name"], [1, "user-nav__profile-role"], ["igxIconButton", "flat"], [1, "user-nav__notification"], ["type", "success", "dot", "", 1, "user-nav__badge"], ["igxRipple", "", 3, "igxToggleAction", "igxToggleOutlet", "overlaySettings"], [1, "dropdown", 3, "closing", "selectionChanging", "width"], [3, "value", "selected"], [1, "dropdown__loading"], [1, "itw-loader", 3, "animate", "indeterminate", "textVisibility"], ["igxOverlayOutlet", "", 1, "itw-overlayOutlet"], [1, "dropdown__item"], [1, "dropdown__colors"], [1, "dropdown__color", "dropdown__color--primary"], [1, "dropdown__color", "dropdown__color--secondary"], [1, "dropdown__label"]], template: function UserNavigationComponent_Template(rf, ctx) {
+    }, decls: 25, vars: 11, consts: [["dropDown", ""], ["outlet", "overlay-outlet"], [1, "user-nav", 3, "title", "isActionButtonVisible"], ["igxLayout", "", "igxLayoutDir", "row", "igxLayoutItemAlign", "center", 1, "user-nav__profile"], ["size", "small", "shape", "circle", "src", "https://picsum.photos/id/1005/200/300"], [1, "user-nav__profile-text"], [1, "user-nav__profile-name"], [1, "user-nav__profile-role"], ["igxIconButton", "flat"], [1, "user-nav__notification"], ["type", "success", "dot", "", 1, "user-nav__badge"], ["igxIconButton", "flat", "igxRipple", "", 3, "igxToggleAction", "igxToggleOutlet", "overlaySettings"], [1, "dropdown", 3, "closing", "selectionChanging", "width"], [3, "value", "selected"], [1, "dropdown__loading"], [1, "itw-loader", 3, "animate", "indeterminate", "textVisibility"], ["igxOverlayOutlet", "", 1, "itw-overlayOutlet"], [1, "dropdown__item"], [1, "dropdown__colors"], [1, "dropdown__color", "dropdown__color--primary"], [1, "dropdown__color", "dropdown__color--secondary"], [1, "dropdown__label"]], template: function UserNavigationComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "igx-navbar", 2)(1, "div", 3);
         \u0275\u0275element(2, "igx-avatar", 4);
@@ -250481,7 +250414,7 @@ var UserNavigationComponent = class _UserNavigationComponent {
         \u0275\u0275element(12, "igx-badge", 10);
         \u0275\u0275text(13, " notifications ");
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(14, "button", 8)(15, "igx-icon", 11);
+        \u0275\u0275elementStart(14, "button", 11)(15, "igx-icon");
         \u0275\u0275text(16, " palette ");
         \u0275\u0275elementEnd()();
         \u0275\u0275elementStart(17, "igx-drop-down", 12, 0);
@@ -250501,9 +250434,9 @@ var UserNavigationComponent = class _UserNavigationComponent {
         const dropDown_r3 = \u0275\u0275reference(18);
         const outlet_r4 = \u0275\u0275reference(24);
         \u0275\u0275property("title", ctx.title)("isActionButtonVisible", true);
-        \u0275\u0275advance(15);
+        \u0275\u0275advance(14);
         \u0275\u0275property("igxToggleAction", dropDown_r3)("igxToggleOutlet", outlet_r4)("overlaySettings", ctx.overlaySettings);
-        \u0275\u0275advance(2);
+        \u0275\u0275advance(3);
         \u0275\u0275property("width", "200px");
         \u0275\u0275advance(2);
         \u0275\u0275repeater(ctx.themes);
@@ -250525,13 +250458,13 @@ var UserNavigationComponent = class _UserNavigationComponent {
       IgxLayoutDirective,
       IgxRippleDirective,
       IgxToggleActionDirective
-    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n.user-nav__notification[_ngcontent-%COMP%] {\n  position: relative;\n}\n.user-nav__badge[_ngcontent-%COMP%] {\n  position: absolute;\n  background: #FF9801;\n  top: 0;\n  right: 0;\n}\n.user-nav__profile[_ngcontent-%COMP%] {\n  cursor: pointer;\n  margin-left: 2rem;\n}\n.user-nav__profile[_ngcontent-%COMP%]   .igx-avatar[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n}\n.user-nav__profile-text[_ngcontent-%COMP%] {\n  display: flex;\n  flex-flow: column nowrap;\n  justify-content: flex-start;\n  line-height: 1.2;\n  font-size: 0.875rem;\n}\n.user-nav__profile-text[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  font-size: 0.75rem;\n}\n@media only screen and (max-width: 650px) {\n  .user-nav__profile-text[_ngcontent-%COMP%] {\n    display: none;\n  }\n}\n.dropdown__item[_ngcontent-%COMP%] {\n  display: flex;\n  white-space: nowrap;\n  justify-content: flex-start;\n  align-items: center;\n}\n.dropdown__colors[_ngcontent-%COMP%] {\n  position: relative;\n  width: 1.875rem;\n  height: 1.5625rem;\n  margin-right: 0.5rem;\n}\n.dropdown__color[_ngcontent-%COMP%] {\n  position: absolute;\n  border: 1px solid var(--%NS%ig-surface-500);\n  border-radius: 50%;\n}\n.dropdown__color--primary[_ngcontent-%COMP%] {\n  width: 1.25rem;\n  height: 1.25rem;\n  top: 0;\n  left: 0;\n  z-index: 2;\n}\n.dropdown__color--secondary[_ngcontent-%COMP%] {\n  width: 1rem;\n  height: 1rem;\n  bottom: 0;\n  right: 0;\n  z-index: 1;\n}\n.dropdown__loading[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  top: 0;\n  left: 0;\n  background: var(--%NS%ig-gray-100);\n}\n/*# sourceMappingURL=user-navigation.component.css.map */"], changeDetection: 1 });
+    ], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n.user-nav__notification[_ngcontent-%COMP%] {\n  position: relative;\n}\n.user-nav__badge[_ngcontent-%COMP%] {\n  position: absolute;\n  background: #FF9801;\n  top: 0;\n  right: 0;\n}\n.user-nav__profile[_ngcontent-%COMP%] {\n  cursor: pointer;\n  margin-left: 2rem;\n}\n.user-nav__profile[_ngcontent-%COMP%]   .igx-avatar[_ngcontent-%COMP%] {\n  margin-right: 0.5rem;\n}\n.user-nav__profile-text[_ngcontent-%COMP%] {\n  display: flex;\n  flex-flow: column nowrap;\n  justify-content: flex-start;\n  line-height: 1.2;\n  font-size: 0.875rem;\n}\n.user-nav__profile-text[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  font-size: 0.75rem;\n}\n@media only screen and (max-width: 650px) {\n  .user-nav__profile-text[_ngcontent-%COMP%] {\n    display: none;\n  }\n}\n.dropdown__item[_ngcontent-%COMP%] {\n  display: flex;\n  white-space: nowrap;\n  justify-content: flex-start;\n  align-items: center;\n}\n.dropdown__colors[_ngcontent-%COMP%] {\n  position: relative;\n  width: 1.875rem;\n  height: 1.5625rem;\n  margin-right: 0.5rem;\n}\n.dropdown__color[_ngcontent-%COMP%] {\n  position: absolute;\n  border: 1px solid var(--%NS%ig-surface-500);\n  border-radius: 50%;\n}\n.dropdown__color--primary[_ngcontent-%COMP%] {\n  width: 1.25rem;\n  height: 1.25rem;\n  top: 0;\n  left: 0;\n  z-index: 2;\n}\n.dropdown__color--secondary[_ngcontent-%COMP%] {\n  width: 1rem;\n  height: 1rem;\n  bottom: 0;\n  right: 0;\n  z-index: 1;\n}\n.dropdown__loading[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  top: 0;\n  left: 0;\n  background: var(--%NS%ig-gray-100);\n}\n/*# sourceMappingURL=user-navigation.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(UserNavigationComponent, [{
     type: Component,
-    args: [{ selector: "app-user-navigation", changeDetection: ChangeDetectionStrategy.Eager, imports: [
+    args: [{ selector: "app-user-navigation", imports: [
       IgxNavbarComponent,
       IgxAvatarComponent,
       IgxBadgeComponent,
@@ -250562,11 +250495,11 @@ var UserNavigationComponent = class _UserNavigationComponent {
     </igx-icon>
   </button>
 
-  <button igxIconButton="flat">
-    <igx-icon
-      igxRipple [igxToggleAction]="dropDown"
-      [igxToggleOutlet]="outlet"
-      [overlaySettings]="overlaySettings">
+  <button igxIconButton="flat"
+    igxRipple [igxToggleAction]="dropDown"
+    [igxToggleOutlet]="outlet"
+    [overlaySettings]="overlaySettings">
+    <igx-icon>
       palette
     </igx-icon>
   </button>
@@ -250595,13 +250528,10 @@ var UserNavigationComponent = class _UserNavigationComponent {
 
 </igx-navbar>
 `, styles: ["/* src/app/user-navigation/user-navigation.component.scss */\n.danger-color {\n  color: var(--ig-error-500);\n}\n.warn-color {\n  color: var(--ig-warn-500);\n}\n.success-color {\n  color: var(--ig-success-500);\n}\n.user-nav__notification {\n  position: relative;\n}\n.user-nav__badge {\n  position: absolute;\n  background: #FF9801;\n  top: 0;\n  right: 0;\n}\n.user-nav__profile {\n  cursor: pointer;\n  margin-left: 2rem;\n}\n.user-nav__profile .igx-avatar {\n  margin-right: 0.5rem;\n}\n.user-nav__profile-text {\n  display: flex;\n  flex-flow: column nowrap;\n  justify-content: flex-start;\n  line-height: 1.2;\n  font-size: 0.875rem;\n}\n.user-nav__profile-text span {\n  font-size: 0.75rem;\n}\n@media only screen and (max-width: 650px) {\n  .user-nav__profile-text {\n    display: none;\n  }\n}\n.dropdown__item {\n  display: flex;\n  white-space: nowrap;\n  justify-content: flex-start;\n  align-items: center;\n}\n.dropdown__colors {\n  position: relative;\n  width: 1.875rem;\n  height: 1.5625rem;\n  margin-right: 0.5rem;\n}\n.dropdown__color {\n  position: absolute;\n  border: 1px solid var(--ig-surface-500);\n  border-radius: 50%;\n}\n.dropdown__color--primary {\n  width: 1.25rem;\n  height: 1.25rem;\n  top: 0;\n  left: 0;\n  z-index: 2;\n}\n.dropdown__color--secondary {\n  width: 1rem;\n  height: 1rem;\n  bottom: 0;\n  right: 0;\n  z-index: 1;\n}\n.dropdown__loading {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  top: 0;\n  left: 0;\n  background: var(--ig-gray-100);\n}\n/*# sourceMappingURL=user-navigation.component.css.map */\n"] }]
-  }], () => [], { dropDown: [{
-    type: ViewChild,
-    args: ["dropDown", { static: true }]
-  }] });
+  }], () => [], { dropDown: [{ type: ViewChild, args: ["dropDown", __spreadProps(__spreadValues({}, { read: IgxDropDownComponent }), { isSignal: true })] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(UserNavigationComponent, { className: "UserNavigationComponent", filePath: "src/app/user-navigation/user-navigation.component.ts", lineNumber: 40 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(UserNavigationComponent, { className: "UserNavigationComponent", filePath: "src/app/user-navigation/user-navigation.component.ts", lineNumber: 39 });
 })();
 
 // src/app/app.component.ts
@@ -250632,17 +250562,17 @@ var AppComponent = class _AppComponent {
         \u0275\u0275element(4, "router-outlet");
         \u0275\u0275elementEnd()();
       }
-    }, dependencies: [RouterOutlet, MainNavigationComponent, UserNavigationComponent], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n}\n#site-wrapper[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n  flex: 1;\n}\n.main-content[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 2rem;\n  height: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [RouterOutlet, MainNavigationComponent, UserNavigationComponent], styles: ["\n.danger-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-error-500);\n}\n.warn-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-warn-500);\n}\n.success-color[_ngcontent-%COMP%] {\n  color: var(--%NS%ig-success-500);\n}\n[_nghost-%COMP%] {\n  display: flex;\n}\n#site-wrapper[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n  flex: 1;\n}\n.main-content[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 2rem;\n  height: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AppComponent, [{
     type: Component,
-    args: [{ selector: "app-root", changeDetection: ChangeDetectionStrategy.Eager, imports: [RouterOutlet, MainNavigationComponent, UserNavigationComponent], template: '<app-main-navigation></app-main-navigation>\r\n<div id="site-wrapper">\r\n    <app-user-navigation></app-user-navigation>\r\n    <main class="main-content">\r\n        <router-outlet></router-outlet>\r\n    </main>\r\n</div>\r\n', styles: ["/* src/app/app.component.scss */\n.danger-color {\n  color: var(--ig-error-500);\n}\n.warn-color {\n  color: var(--ig-warn-500);\n}\n.success-color {\n  color: var(--ig-success-500);\n}\n:host {\n  display: flex;\n}\n#site-wrapper {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n  flex: 1;\n}\n.main-content {\n  display: flex;\n  flex-direction: column;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 2rem;\n  height: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */\n"] }]
+    args: [{ selector: "app-root", imports: [RouterOutlet, MainNavigationComponent, UserNavigationComponent], template: '<app-main-navigation></app-main-navigation>\r\n<div id="site-wrapper">\r\n    <app-user-navigation></app-user-navigation>\r\n    <main class="main-content">\r\n        <router-outlet></router-outlet>\r\n    </main>\r\n</div>\r\n', styles: ["/* src/app/app.component.scss */\n.danger-color {\n  color: var(--ig-error-500);\n}\n.warn-color {\n  color: var(--ig-warn-500);\n}\n.success-color {\n  color: var(--ig-success-500);\n}\n:host {\n  display: flex;\n}\n#site-wrapper {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n  flex: 1;\n}\n.main-content {\n  display: flex;\n  flex-direction: column;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 2rem;\n  height: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "src/app/app.component.ts", lineNumber: 17 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "src/app/app.component.ts", lineNumber: 16 });
 })();
 
 // node_modules/@angular/animations/fesm2022/_util-chunk.mjs
@@ -254233,7 +254163,7 @@ var WebAnimationsPlayer = class {
     const keyframesObject = this._convertKeyframesToObject(keyframes2);
     try {
       return element.animate(keyframesObject, options);
-    } catch (e18) {
+    } catch {
       return null;
     }
   }
@@ -254762,10 +254692,6 @@ var NoopAnimationsModule = class _NoopAnimationsModule {
 // src/app/app.config.ts
 var appConfig = {
   providers: [
-    // Angular 22 bootstraps zoneless by default. The app still relies on zone.js
-    // change detection (imperative grid mutation, requestAnimationFrame callbacks),
-    // so keep it explicit rather than inherit the new default.
-    provideZoneChangeDetection(),
     // withHashLocation() replaces the RouterModule.forRoot(routes, { useHash: true })
     // that AppRoutingModule used before the standalone conversion.
     provideRouter(routes, withHashLocation()),
@@ -254783,5 +254709,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=211ae9f4-eb01-5a6f-921a-bb2db4872a23
+//# debugId=64f62ebe-c869-5038-9dcb-46320a0b2876
 //# sourceMappingURL=main.js.map

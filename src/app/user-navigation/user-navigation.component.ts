@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
 import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } from 'igniteui-angular/drop-down';
 import { IgxOverlayOutletDirective } from 'igniteui-angular/core';
@@ -21,7 +21,6 @@ import { ThemeService } from '../services/theme.service';
     selector: 'app-user-navigation',
     templateUrl: './user-navigation.component.html',
     styleUrls: ['./user-navigation.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         IgxNavbarComponent,
         IgxAvatarComponent,
@@ -41,7 +40,7 @@ export class UserNavigationComponent implements OnInit {
     private router = inject(Router);
     private themeService = inject(ThemeService);
 
-    @ViewChild('dropDown', { static: true }) public dropDown: IgxDropDownComponent;
+    public readonly dropDown = viewChild.required('dropDown', { read: IgxDropDownComponent });
 
     public title = 'Products';
 
@@ -84,7 +83,7 @@ export class UserNavigationComponent implements OnInit {
 
         try {
             await this.themeService.setTheme(id);
-            this.dropDown.close();
+            this.dropDown().close();
         } finally {
             this.isLoading.set(false);
         }

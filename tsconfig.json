@@ -2,10 +2,11 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    // TypeScript 6 flipped the default of `strict` to true. This project has
-    // always compiled non-strict; pinning it keeps the migration behaviour
-    // preserving. Turning it on is a worthwhile follow-up (~39 diagnostics).
-    "strict": false,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "outDir": "./dist/out-tsc",
     "sourceMap": true,

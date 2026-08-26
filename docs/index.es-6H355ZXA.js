@@ -4,7 +4,7 @@ import {
 import {
   __commonJS,
   __toESM
-} from "./chunk-62OZIUAF.js";
+} from "./chunk-FDMHZOCR.js";
 
 // node_modules/core-js/internals/global-this.js
 var require_global_this = __commonJS({
@@ -3943,6 +3943,7 @@ var require_es_string_split = __commonJS({
 // node_modules/performance-now/lib/performance-now.js
 var require_performance_now = __commonJS({
   "node_modules/performance-now/lib/performance-now.js"(exports, module) {
+    "use strict";
     (function() {
       var getNanoSeconds, hrtime, loadTime, moduleLoadTime, nodeLoadTime, upTime;
       if (typeof performance !== "undefined" && performance !== null && performance.now) {
@@ -3980,6 +3981,7 @@ var require_performance_now = __commonJS({
 // node_modules/raf/index.js
 var require_raf = __commonJS({
   "node_modules/raf/index.js"(exports, module) {
+    "use strict";
     var now = require_performance_now();
     var root = typeof window === "undefined" ? global : window;
     var vendors = ["moz", "webkit"];
@@ -4123,6 +4125,7 @@ var require_es_string_trim = __commonJS({
 // node_modules/rgbcolor/index.js
 var require_rgbcolor = __commonJS({
   "node_modules/rgbcolor/index.js"(exports, module) {
+    "use strict";
     module.exports = function(color_string) {
       this.ok = false;
       this.alpha = 1;
@@ -10508,5 +10511,5 @@ export {
   vectorsAngle,
   vectorsRatio
 };
-//# debugId=87c371ac-d340-5db2-b317-829946d9e019
-//# sourceMappingURL=index.es-M55C5CYM.js.map
+//# debugId=33461e0b-af9f-5373-870f-19fc59b9888e
+//# sourceMappingURL=index.es-6H355ZXA.js.map

@@ -12,6 +12,8 @@
     "src/**/*.d.ts"
   ],
   "angularCompilerOptions": {
-    "strictTemplates": false
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
   }
 }

@@ -1,4 +1,4 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
     IgxNavDrawerItemDirective,
@@ -21,7 +21,6 @@ import { mainNavItems } from '../app.routes';
     selector: 'app-main-navigation',
     templateUrl: './main-navigation.component.html',
     styleUrls: ['./main-navigation.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         RouterLink,
         RouterLinkActive,
@@ -46,6 +45,4 @@ export class MainNavigationComponent {
         pin: false
     };
 
-    @ViewChild(IgxNavigationDrawerComponent, {static: true})
-    public drawer: IgxNavigationDrawerComponent;
 }
