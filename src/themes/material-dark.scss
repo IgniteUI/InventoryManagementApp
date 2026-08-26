@@ -1,0 +1,18 @@
+@use 'bundle' as *;
+@use 'igniteui-angular/theming' as *;
+
+@include app-theme(
+    $palette: palette(
+        $primary: #09f,
+        $secondary: #72da67,
+        $surface: #222,
+        $error: #ff134a,
+        $success: #4eb862,
+        $warn: #fbb13c,
+        $info: #1377d5,
+        $gray: #fff
+    ),
+    $schema: $dark-material-schema,
+    $font-family: 'Titillium Web',
+    $type-scale: $material-type-scale
+);

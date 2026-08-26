@@ -24,24 +24,23 @@
       palette
     </igx-icon>
   </button>
-  <!--<igniteui-theming-widget themeUrl="https://igniteuithemingwidget-staging.infragistics.com/api/taas"></igniteui-theming-widget>-->
   <igx-drop-down class="dropdown" #dropDown (closing)='onDropDownClosing($event)' (selectionChanging)="onThemeSelectionHandler($event)" [width]="'200px'" >
-    @for (theme of themes; track theme) {
-      <igx-drop-down-item [value]="theme.globalTheme">
+    @for (theme of themes; track theme.id) {
+      <igx-drop-down-item [value]="theme.id" [selected]="theme.id === activeThemeId()">
         <div class="dropdown__item">
           <div class="dropdown__colors">
             <span class="dropdown__color dropdown__color--primary"
-              [style.background]='getCurrentPrimaryColor(theme.globalTheme)'>
+              [style.background]="theme.colors.primary">
             </span>
             <span class="dropdown__color dropdown__color--secondary"
-              [style.background]='getCurrentSecondaryColor(theme.globalTheme)'>
+              [style.background]="theme.colors.secondary">
             </span>
           </div>
           <span class="dropdown__label">{{theme.name}}</span>
         </div>
       </igx-drop-down-item>
     }
-    <div class="dropdown__loading" [style.visibility]="isLoading ? 'visible' : 'hidden'">
+    <div class="dropdown__loading" [style.visibility]="isLoading() ? 'visible' : 'hidden'">
       <igx-circular-bar class="itw-loader" [animate]="false" [indeterminate]="true" [textVisibility]="false">
       </igx-circular-bar>
     </div>

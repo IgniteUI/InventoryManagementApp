@@ -1,6 +1,5 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { routes } from './app.routes';
@@ -14,7 +13,6 @@ export const appConfig: ApplicationConfig = {
     // withHashLocation() replaces the RouterModule.forRoot(routes, { useHash: true })
     // that AppRoutingModule used before the standalone conversion.
     provideRouter(routes, withHashLocation()),
-    provideHttpClient(withInterceptorsFromDi()),
     provideAnimations()
   ]
 };

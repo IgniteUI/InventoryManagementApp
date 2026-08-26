@@ -1,36 +1,14 @@
 @use 'minireset.css/minireset';
 @use 'layout-config' as *;
+
+// The Ignite UI theme itself is NOT included here. Each theme is compiled as its
+// own stylesheet from src/themes/*.scss and swapped at runtime by ThemeService;
+// index.html links the default one as `#igniteui-theme`.
+
 // Specifies large size for all components to match the previous defaults
 // This may not be needed for your project. Please consult https://www.infragistics.com/products/ignite-ui-angular/angular/components/general/update-guide for more details.
 :root {
     --ig-size: var(--ig-size-large);
-}
-
-
-/* autoprefixer grid: on 
-$schema: $light-indigo-schema;
-$app-palette: $light-indigo-palette;
-
-@include core();
-@include theme($palette: $app-palette, $schema: $schema);
-
-// Generate css variables from given palette.
-@include palette($app-palette);*/
-
-// mimic the default request to the theme api service, so it wouldn't wait for the response initially
-$custom-palette: palette($primary: #3f51b5,$secondary: #3f51b5,$surface: #fff,$error: #cf1a2b,$success: #689f38,$warn: #ff9800,$info: #9208bc,$gray: #060716);
-@include core();
-@include theme($palette: $custom-palette, $schema: $light-indigo-schema, $roundness: null, $elevation: null);
-@include typography($font-family: "Nunito Sans", $type-scale: $indigo-type-scale);
-:root {
-	@include palette($custom-palette, true);
-
-	// Wrapped in `& {}` so it keeps winning over the nested rules the palette
-	// mixin emits above it (Sass is changing the ordering of bare declarations
-	// that follow nested rules to match CSS).
-	& {
-		--ig-background-500: #fff;
-	}
 }
 
 html, body {
@@ -62,8 +40,8 @@ body {
 // TODO fix max width in Indigo theme
 .igx-fluent-light-theme,
 .igx-fluent-dark-theme,
-.igx-dark-theme,
-.igx-light-theme,
+.igx-material-light-theme,
+.igx-material-dark-theme,
 .igx-bootstrap-light-theme,
 .igx-bootstrap-dark-theme {
     .igx-nav-drawer__aside--mini .igx-nav-drawer__item,
@@ -71,4 +49,3 @@ body {
         max-width: 100%;
     }
 }
-

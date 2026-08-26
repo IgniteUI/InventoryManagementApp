@@ -1,0 +1,35 @@
+////
+/// One compiled Ignite UI theme per file.
+///
+/// Each `src/themes/<design-system>-<variant>.scss` calls `app-theme()` once and
+/// is built as a standalone, non-injected CSS bundle (see the `styles` array in
+/// angular.json). `ThemeService` swaps the bundle at runtime by pointing the
+/// `#igniteui-theme` link element at a different file.
+///
+/// The bundles replace the deprecated theming widget / TaaS endpoint the app
+/// used to call for generated CSS at runtime.
+///
+/// Themes are deliberately NOT nested under a root class. `theme()` re-emits the
+/// full structural CSS under whatever selector it is nested in (component rules
+/// bake schema-specific palette fallbacks into the structural declarations), so
+/// eight nested themes produce one ~9 MB stylesheet instead of eight ~880 KB
+/// files of which the browser only ever downloads one.
+////
+
+@use 'igniteui-angular/theming' as *;
+
+/// Emits a complete, self-contained theme: structural styles, design-system
+/// tokens, typography and the palette CSS variables.
+/// @param {Map} $palette - Palette generated with `palette()`.
+/// @param {Map} $schema - Design-system schema, e.g. `$light-indigo-schema`.
+/// @param {String} $font-family - Body font for `typography()`.
+/// @param {Map} $type-scale - Type scale matching the design system.
+@mixin app-theme($palette, $schema, $font-family, $type-scale) {
+    @include core();
+    @include theme($palette: $palette, $schema: $schema, $roundness: null, $elevation: null);
+    @include typography($font-family: $font-family, $type-scale: $type-scale);
+
+    :root {
+        @include palette($palette, true);
+    }
+}
