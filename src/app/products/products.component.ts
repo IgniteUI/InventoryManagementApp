@@ -1,18 +1,12 @@
 import { Component, OnInit, ViewChild, Input, ChangeDetectionStrategy } from '@angular/core';
 import { PRODUCTS } from './localData';
 import { Product } from './product';
-import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxSummaryResult, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxNumberSummaryOperand, IgxSummaryResult, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { GridSummaryPosition, IgxColumnComponent, IgxGridEditingActionsComponent, IgxGridPinningActionsComponent } from 'igniteui-angular/grids/core';
 import { FormsModule } from '@angular/forms';
 import { IgxActionStripComponent } from 'igniteui-angular/action-strip';
 import { IgxDialogComponent } from 'igniteui-angular/dialog';
 import { IgxGridComponent } from 'igniteui-angular/grids/grid';
-import {
-    GridSummaryPosition,
-    IgxColumnComponent,
-    IgxGridEditingActionsComponent,
-    IgxGridPinningActionsComponent,
-    IgxNumberSummaryOperand
-} from 'igniteui-angular/grids/core';
 import { IgxToastComponent } from 'igniteui-angular/toast';
 import { IgxIconComponent } from 'igniteui-angular/icon';
 import {
@@ -24,7 +18,7 @@ import {
 } from 'igniteui-angular/input-group';
 import {
     IgxButtonDirective,
-    IgxDividerDirective,
+    IgxDividerComponent,
     IgxIconButtonDirective,
     IgxRippleDirective
 } from 'igniteui-angular/directives';
@@ -74,7 +68,7 @@ class NumberSummary {
         IgxSuffixDirective,
         IgxButtonDirective,
         IgxIconButtonDirective,
-        IgxDividerDirective,
+        IgxDividerComponent,
         IgxRippleDirective
     ]
 })

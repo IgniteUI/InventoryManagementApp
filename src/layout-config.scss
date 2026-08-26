@@ -19,7 +19,12 @@ $success-color: var(--ig-success-500);
 $warn-color: var(--ig-warn-500);
 $logo-graphic-color: #FF9801;
 $logo-graphic-color-dark: #fff;
-$logo-text-color: var(--ig-navdrawer-item-hover-text-color);
+// The wordmark sits inside a drawer item, which already carries the themed
+// item text color, so inheriting it keeps the logo legible in every theme.
+// `--ig-nav-drawer-*` is an override layer the library only ever *reads* -
+// referencing it from app CSS resolves to nothing and `fill` falls back to
+// its initial black. (Note the slug is `nav-drawer`, not `navdrawer`.)
+$logo-text-color: currentColor;
 
 $card-min-width: rem(320px);
 
@@ -28,9 +33,9 @@ $card-min-width: rem(320px);
 }
 
 .warn-color {
-    color: $success-color
+    color: $warn-color
 }
 
 .success-color {
-    color: $warn-color
+    color: $success-color
 }

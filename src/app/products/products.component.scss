@@ -11,10 +11,30 @@ igx-divider {
     min-height: 1px;
 }
 
+// Shade behind the grid chrome - group-by area, header row and every summary
+// row. Palette token, so it
+// tracks whichever theme bundle is loaded - change it here only.
+$grid-chrome-background: var(--ig-gray-100);
+
 // Replaces the removed `[displayDensity]="'cosy'"` binding on the grid.
 // cosy -> --ig-size-medium (see the 16.0.x -> 16.1.x update guide).
 igx-grid {
     --ig-size: var(--ig-size-medium);
+
+    // Header and footer both read --header-background; the group-by chip area
+    // and the root summary container have tokens of their own. All three
+    // default to --ig-surface-500, i.e. the same white as the data rows.
+    --ig-grid-header-background: #{$grid-chrome-background};
+    --ig-grid-grouparea-background: #{$grid-chrome-background};
+    --ig-grid-summary-background-color: #{$grid-chrome-background};
+
+    // The summaries rendered under each group are the exception: their own
+    // rule re-points --summaries-patch-background at --group-row-background,
+    // so the token above never reaches them. App CSS is unlayered and the
+    // library rule sits in @layer, so setting it here wins.
+    ::ng-deep .igx-grid__summaries--body {
+        background-color: $grid-chrome-background;
+    }
 }
 
 .filtering-buttons-row {

@@ -10,15 +10,15 @@
         $success: #689f38,
         $warn: #ff9800,
         $info: #9208bc,
-        $gray: #060716
+        // The legacy `igx-palette()` built grays as alpha shades of a near-black
+        // seed (#060716), so on a white surface they came out near-neutral.
+        // `palette()` instead keeps only the seed's hue and saturation and takes
+        // lightness from a fixed ramp, which painted every shade indigo. This is
+        // the Indigo design system's own gray; it reproduces the original shades
+        // to within a few RGB units.
+        $gray: #9a9da2
     ),
     $schema: $light-indigo-schema,
     $font-family: 'Nunito Sans',
     $type-scale: $indigo-type-scale
 );
-
-:root {
-    // The Indigo light schema derives the app background from the gray palette,
-    // which this palette seeds with a near-black; keep the original white canvas.
-    --ig-background-500: #fff;
-}

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { IgxIconComponent } from 'igniteui-angular/icon';
-import { IgxButtonDirective, IgxDividerDirective } from 'igniteui-angular/directives';
+import { IgxButtonDirective, IgxDividerComponent } from 'igniteui-angular/directives';
 import { IgxButtonGroupComponent } from 'igniteui-angular/button-group';
 import {
     IgxCarouselComponent,
@@ -33,7 +33,7 @@ import {
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         IgxIconComponent,
-        IgxDividerDirective,
+        IgxDividerComponent,
         IgxButtonDirective,
         IgxButtonGroupComponent,
         IgxCarouselComponent,

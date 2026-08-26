@@ -23,8 +23,7 @@
             },
             "index": "src/index.html",
             "polyfills": [
-              "zone.js",
-              "hammerjs"
+              "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -136,8 +135,7 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing",
-              "hammerjs"
+              "zone.js/testing"
             ],
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",

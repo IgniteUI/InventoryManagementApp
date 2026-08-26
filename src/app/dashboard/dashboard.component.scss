@@ -124,6 +124,20 @@
                 align-items: center;
                 justify-content: center;
                 background: #fff;
+
+                // `.igx-card__media > *` forces every direct child to
+                // `width: 100%; height: 100%; object-fit: cover`, which blows the
+                // product shots up to fill the box and crops whatever sticks out -
+                // and it makes the centering above a no-op, since a 100%/100%
+                // child has nothing left to centre. Hand the sizing back to the
+                // image so it keeps its natural dimensions, capped to the box.
+                > * {
+                    width: auto;
+                    height: auto;
+                    max-width: 100%;
+                    max-height: 100%;
+                    object-fit: contain;
+                }
             }
         }
 
@@ -144,9 +158,27 @@
     }
 
     @include b(carousel) {
-        border: rem(1px) solid var(--ig-card-outline-color);
-        border-radius: var(--ig-card-border-radius);
+        // These mirror the card theme defaults. `--ig-card-*` is an override
+        // layer the library only reads, so referencing it here resolved to
+        // nothing and both declarations were dropped.
+        border: rem(1px) solid var(--ig-gray-400);
+        border-radius: clamp(0rem, calc(var(--ig-radius-factor, 0.25) * 1.5rem), 1.5rem);
         overflow: hidden;
+
+        // The nav arrows are absolutely positioned against this element - the
+        // one carrying the border above - and the library insets them by only
+        // 1rem. That was fine while they were a 40%-transparent, borderless
+        // circle; in 22.x they gained a solid border in the same gray as the
+        // border above, so 1rem reads as no gap at all. Give them room.
+        ::ng-deep {
+            .igx-carousel__arrow--prev {
+                margin-inline-start: rem(24px);
+            }
+
+            .igx-carousel__arrow--next {
+                margin-inline-end: rem(24px);
+            }
+        }
 
         @include e(card-total-earned) {
             color: $warn-color;
@@ -253,12 +285,19 @@
 
         @include e(title) {
             font-size: rem(28px) !important;
+            // The card header title takes its line-height from the design system's
+            // type scale (h6 under Indigo, so 20px) and that is not rescaled by the
+            // font-size above. `.igx-card-header__titles` sets `overflow: hidden`,
+            // so the taller glyphs are clipped instead of spilling out of the box.
+            line-height: normal !important;
             color: var(--ig-primary-500);
         }
 
         @include e(subtitle) {
             text-transform: uppercase !important;
             font-size: rem(14px) !important;
+            // Same reason as the title: body-2 only gives 16px of line box here.
+            line-height: normal !important;
             margin-top: rem(4px) !important;
             color: var(--ig-gray-800);
             @include ellipsis();
