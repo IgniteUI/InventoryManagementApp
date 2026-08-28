@@ -58,12 +58,6 @@
 <section class="section">
   <header class="section__header">
     <span class="section__header-title">Top sales by category</span>
-    <igx-buttongroup>
-      <button igxButton>1D</button>
-      <button igxButton>1W</button>
-      <button [selected]="true" igxButton>1M</button>
-      <button igxButton>1Y</button>
-    </igx-buttongroup>
   </header>
   <div class="grid-wrapper">
     @for (category of categories; track category) {
