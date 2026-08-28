@@ -188,6 +188,13 @@
         }
     }
 
+    igx-item-legend {
+        // The legend hardcodes `color: var(--text-color, rgba(37,37,37,1.0))`
+        // for its item labels, so without this override they render as
+        // near-black text on dark surfaces regardless of theme.
+        --text-color: var(--ig-gray-700);
+    }
+
     ::ng-deep {
         @include b(chart) {
             @include e(legend) {

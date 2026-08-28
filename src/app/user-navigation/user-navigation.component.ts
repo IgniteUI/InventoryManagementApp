@@ -4,7 +4,6 @@ import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } f
 import { IgxOverlayOutletDirective } from 'igniteui-angular/core';
 import { IgxNavbarComponent } from 'igniteui-angular/navbar';
 import { IgxAvatarComponent } from 'igniteui-angular/avatar';
-import { IgxBadgeComponent } from 'igniteui-angular/badge';
 import { IgxIconComponent } from 'igniteui-angular/icon';
 import { IgxCircularProgressBarComponent } from 'igniteui-angular/progressbar';
 import {
@@ -24,7 +23,6 @@ import { ThemeService } from '../services/theme.service';
     imports: [
         IgxNavbarComponent,
         IgxAvatarComponent,
-        IgxBadgeComponent,
         IgxIconComponent,
         IgxDropDownComponent,
         IgxDropDownItemComponent,
