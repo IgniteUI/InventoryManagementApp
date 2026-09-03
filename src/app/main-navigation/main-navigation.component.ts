@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
     IgxNavDrawerItemDirective,
@@ -21,6 +21,7 @@ import { mainNavItems } from '../app.routes';
     selector: 'app-main-navigation',
     templateUrl: './main-navigation.component.html',
     styleUrls: ['./main-navigation.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         RouterLink,
         RouterLinkActive,

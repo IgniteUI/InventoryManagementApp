@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
 import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } from 'igniteui-angular/drop-down';
 import { IgxOverlayOutletDirective } from 'igniteui-angular/core';
@@ -20,6 +21,7 @@ import { ThemeService } from '../services/theme.service';
     selector: 'app-user-navigation',
     templateUrl: './user-navigation.component.html',
     styleUrls: ['./user-navigation.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         IgxNavbarComponent,
         IgxAvatarComponent,
@@ -40,7 +42,7 @@ export class UserNavigationComponent implements OnInit {
 
     public readonly dropDown = viewChild.required('dropDown', { read: IgxDropDownComponent });
 
-    public title = 'Products';
+    public readonly title = signal('Products');
 
     public themes = this.themeService.themes;
 
@@ -61,7 +63,9 @@ export class UserNavigationComponent implements OnInit {
     };
 
     constructor() {
-        this.router.events.subscribe(event => (event instanceof NavigationEnd) && this.handleRouteChange());
+        this.router.events
+            .pipe(takeUntilDestroyed())
+            .subscribe(event => (event instanceof NavigationEnd) && this.handleRouteChange());
     }
 
     public ngOnInit(): void {
@@ -90,6 +94,6 @@ export class UserNavigationComponent implements OnInit {
     private handleRouteChange(): void {
         const routerPath = this.router.url.substring(1);
 
-        this.title = routerPath.charAt(0).toUpperCase() + routerPath.slice(1);
+        this.title.set(routerPath.charAt(0).toUpperCase() + routerPath.slice(1));
     }
 }

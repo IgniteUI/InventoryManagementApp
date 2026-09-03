@@ -1,7 +1,7 @@
-import { AfterViewInit, Component, input, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, input, viewChild } from '@angular/core';
 import { PRODUCTS, ProductRecord } from './localData';
 import { Product } from './product';
-import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxNumberSummaryOperand, IgxSummaryResult, SortingDirection, Transaction } from 'igniteui-angular/core';
+import { DefaultSortingStrategy, FilteringExpressionsTree, FilteringLogic, GridSummaryCalculationMode, ISortingExpression, IgxBooleanFilteringOperand, IgxNumberFilteringOperand, IgxNumberSummaryOperand, IgxSummaryResult, SortingDirection } from 'igniteui-angular/core';
 import { GridSelectionMode, GridSummaryPosition, IgxColumnComponent, IgxGridEditingActionsComponent, IgxGridPinningActionsComponent } from 'igniteui-angular/grids/core';
 import { FormsModule } from '@angular/forms';
 import { IgxActionStripComponent } from 'igniteui-angular/action-strip';
@@ -50,6 +50,7 @@ class NumberSummary {
     selector: 'app-products',
     templateUrl: './products.component.html',
     styleUrls: ['./products.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormsModule,
         IgxGridComponent,
@@ -72,6 +73,8 @@ class NumberSummary {
     ]
 })
 export class ProductsComponent implements AfterViewInit {
+    private readonly injector = inject(Injector);
+
     public readonly grid = viewChild.required('grid', { read: IgxGridComponent });
     public readonly dialog = viewChild.required('dialogAdd', { read: IgxDialogComponent });
     public data: ProductRecord[];
@@ -79,7 +82,6 @@ export class ProductsComponent implements AfterViewInit {
     public numSummary = NumberSummary;
     title = 'grid';
     public selectionMode: GridSelectionMode = 'multiple';
-    public transactionsData: Transaction[] = [];
     public searchText = '';
     public caseSensitive = false;
     public exactMatch = false;
@@ -97,10 +99,6 @@ export class ProductsComponent implements AfterViewInit {
     }
 
     ngAfterViewInit(): void {
-        this.transactionsData = this.grid().transactions.getAggregatedChanges(true);
-        this.grid().transactions.onStateUpdate?.subscribe(() => {
-            this.transactionsData = this.grid().transactions.getAggregatedChanges(true);
-        });
         this.grid().summaryCalculationMode = GridSummaryCalculationMode.rootAndChildLevels;
         this.grid().summaryPosition = GridSummaryPosition.top;
         this.grid().showSummaryOnCollapse = true;
@@ -178,10 +176,8 @@ export class ProductsComponent implements AfterViewInit {
     public addProduct(): void {
         const sku = this.product.SKU;
         this.grid().addRow(this.product);
-        this.grid().cdr.detectChanges();
         this.cancel();
-        this.grid().cdr.detectChanges();
-        requestAnimationFrame(() => {
+        afterNextRender(() => {
             const grid = this.grid();
             const index = grid.filteredSortedData
                 ? grid.filteredSortedData.map(rec => rec.SKU).indexOf(sku)
@@ -190,7 +186,7 @@ export class ProductsComponent implements AfterViewInit {
             if (index !== undefined && index > -1) {
                 grid.navigateTo(index, -1);
             }
-        });
+        }, { injector: this.injector });
     }
 
     public cancel(): void {
