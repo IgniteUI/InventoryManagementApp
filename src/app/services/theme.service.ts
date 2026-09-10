@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { THEME_TOKEN } from 'igniteui-angular/core';
 import { APP_THEMES, AppTheme, DEFAULT_THEME_ID } from '../common/app-themes';
 
 const STORAGE_KEY = 'currentThemeId';
@@ -15,6 +16,7 @@ const LINK_ID = 'igniteui-theme';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
     private readonly document = inject(DOCUMENT);
+    private readonly igniteUiTheme = inject(THEME_TOKEN);
 
     private readonly _theme = signal<AppTheme>(this.restore());
 
@@ -38,6 +40,7 @@ export class ThemeService {
         await this.loadStylesheet(theme);
 
         this.applyBodyClass(theme);
+        this.igniteUiTheme.set(theme.designSystem);
         this._theme.set(theme);
         localStorage.setItem(STORAGE_KEY, theme.id);
     }

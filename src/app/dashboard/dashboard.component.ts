@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { IgxIconComponent } from 'igniteui-angular/icon';
 import { IgxButtonDirective, IgxDividerComponent } from 'igniteui-angular/directives';
 import { IButtonGroupEventArgs, IgxButtonGroupComponent } from 'igniteui-angular/button-group';
@@ -25,6 +25,7 @@ import {
     IgxPieChartComponent,
     IgxScatterSeriesComponent
 } from 'igniteui-angular-charts';
+import { ThemeService } from '../services/theme.service';
 
 @Component({
     selector: 'app-dashboard',
@@ -57,6 +58,18 @@ import {
 })
 
 export class DashboardComponent {
+    private readonly themeService = inject(ThemeService);
+
+    /**
+     * Keys the charts in the template. A chart reads the colors the theme sets on
+     * its host (`--label-outer-color`, `--axis-label-text-color`, ...) while it is
+     * being built - the chart itself on `ngAfterViewInit`, each axis and series as
+     * it joins the chart - and never reads them again. Swapping the theme
+     * stylesheet therefore leaves a live chart on the previous palette, so re-key
+     * it and let Angular rebuild it against the stylesheet now in effect.
+     */
+    protected readonly chartThemeKey = computed(() => this.themeService.theme().id);
+
     private productPATH = './assets/products/';
 
     public tvData = [

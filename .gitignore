@@ -46,3 +46,10 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+# IgniteUI AI
+/.agents
+/.claude
+/.codex
+.mcp.json
+AGENTS.MD

@@ -65,7 +65,7 @@
         <header class="section__header">
           <span>{{category.name}}</span>
         </header>
-        <igx-carousel  class="carousel" [loop]="false">
+        <igx-carousel  class="carousel" [loop]="false" [indicators]="false">
           @for (product of category.products; track product) {
             <igx-slide class="carousel__slide">
               <igx-card class="grid-wrapper__card">
@@ -99,18 +99,20 @@
       <span class="section__header-title">Sales by city</span>
     </header>
     <igx-card class="chart grid-wrapper__card--charts chart--pie">
-      <div class="chart__col chart__col--pie">
-        <igx-item-legend #legend></igx-item-legend>
-        <igx-pie-chart
-          [dataSource]="pieChartData"
-          width="180px"
-          height="180px"
-          valueMemberPath="Sale"
-          labelMemberPath="Sale"
-          legendLabelMemberPath="City"
-          [legend]="legend">
-        </igx-pie-chart>
-      </div>
+      @for (themeKey of [chartThemeKey()]; track themeKey) {
+        <div class="chart__col chart__col--pie">
+          <igx-item-legend #legend></igx-item-legend>
+          <igx-pie-chart
+            [dataSource]="pieChartData"
+            width="180px"
+            height="180px"
+            valueMemberPath="Sale"
+            labelMemberPath="Sale"
+            legendLabelMemberPath="City"
+            [legend]="legend">
+          </igx-pie-chart>
+        </div>
+      }
     </igx-card>
   </article>
   <article class="section__col">
@@ -151,6 +153,7 @@
           <span class="chart__legend-item"><span class="chart__legend-item-color-p"></span> Approved</span>
           <span class="chart__legend-item"><span class="chart__legend-item-color-s"></span> Canceled</span>
         </div>
+        @for (themeKey of [chartThemeKey()]; track themeKey) {
         <igx-data-chart height="160px" [dataSource]="orderStatus" chartType="Column">
           <igx-category-x-axis #cxAxis
             name="cxAxis"
@@ -209,6 +212,7 @@
             isTransitionInEnabled="false">
           </igx-scatter-series>
         </igx-data-chart>
+        }
       </div>
     </igx-card>
   </article>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConnectedPositioningStrategy, HorizontalAlignment, NoOpScrollStrategy, VerticalAlignment } from 'igniteui-angular/core';
 import { ISelectionEventArgs, IgxDropDownComponent, IgxDropDownItemComponent } from 'igniteui-angular/drop-down';
@@ -36,7 +36,7 @@ import { ThemeService } from '../services/theme.service';
         IgxToggleActionDirective
     ]
 })
-export class UserNavigationComponent implements OnInit {
+export class UserNavigationComponent {
     private router = inject(Router);
     private themeService = inject(ThemeService);
 
@@ -66,10 +66,6 @@ export class UserNavigationComponent implements OnInit {
         this.router.events
             .pipe(takeUntilDestroyed())
             .subscribe(event => (event instanceof NavigationEnd) && this.handleRouteChange());
-    }
-
-    public ngOnInit(): void {
-        void this.themeService.init();
     }
 
     public onThemeSelectionHandler(event: ISelectionEventArgs): void {
