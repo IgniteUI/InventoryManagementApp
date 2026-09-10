@@ -1,44 +1,99 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Theme } from '../common/theme';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { THEME_TOKEN } from 'igniteui-angular/core';
+import { APP_THEMES, AppTheme, DEFAULT_THEME_ID } from '../common/app-themes';
 
-@Injectable()
+const STORAGE_KEY = 'currentThemeId';
+const LINK_ID = 'igniteui-theme';
+
+/**
+ * Swaps the active Ignite UI theme.
+ *
+ * Every theme is compiled ahead of time into its own stylesheet
+ * (`src/themes/<id>.scss` -> `theme-<id>.css`, declared with `inject: false` in
+ * angular.json), so switching is a single stylesheet swap instead of a request
+ * to the retired theming widget / TaaS endpoint that generated CSS at runtime.
+ */
+@Injectable({ providedIn: 'root' })
 export class ThemeService {
+    private readonly document = inject(DOCUMENT);
+    private readonly igniteUiTheme = inject(THEME_TOKEN);
 
-    constructor(private http: HttpClient) { }
+    private readonly _theme = signal<AppTheme>(this.restore());
 
-    fontsApiUrl = 'https://www.googleapis.com/webfonts/v1/webfonts';
+    /** The currently applied theme. */
+    public readonly theme = this._theme.asReadonly();
 
-    public getTheme(theme: Theme, themeUrl: string): Observable<any> {
-        const targetUrl = this.httpUrl(theme, themeUrl);
-        sessionStorage.setItem('currentThemeModel', JSON.stringify(theme));
-        return this.http.get(targetUrl, {
-            responseType: 'text'
+    public readonly themes = APP_THEMES;
+
+    /**
+     * Applies a theme by id and resolves once its stylesheet has loaded. The
+     * previous stylesheet is kept in the document until then, so the app is
+     * never rendered unstyled while the new bundle is downloading.
+     */
+    public async setTheme(id: string): Promise<void> {
+        const theme = APP_THEMES.find(t => t.id === id);
+
+        if (!theme) {
+            throw new Error(`Unknown theme '${id}'.`);
+        }
+
+        await this.loadStylesheet(theme);
+
+        this.applyBodyClass(theme);
+        this.igniteUiTheme.set(theme.designSystem);
+        this._theme.set(theme);
+        localStorage.setItem(STORAGE_KEY, theme.id);
+    }
+
+    /** Syncs the document with the restored theme on application start. */
+    public init(): Promise<void> {
+        return this.setTheme(this._theme().id);
+    }
+
+    private loadStylesheet(theme: AppTheme): Promise<void> {
+        const current = this.document.getElementById(LINK_ID) as HTMLLinkElement | null;
+        const href = `theme-${theme.id}.css`;
+
+        if (current?.getAttribute('href') === href) {
+            return Promise.resolve();
+        }
+
+        const link = this.document.createElement('link');
+
+        link.rel = 'stylesheet';
+        link.href = href;
+
+        return new Promise<void>((resolve, reject) => {
+            link.addEventListener('load', () => {
+                current?.remove();
+                link.id = LINK_ID;
+                resolve();
+            }, { once: true });
+
+            link.addEventListener('error', () => {
+                link.remove();
+                reject(new Error(`Failed to load '${href}'.`));
+            }, { once: true });
+
+            if (current) {
+                current.after(link);
+            } else {
+                this.document.head.append(link);
+            }
         });
     }
 
-    private httpUrl(theme: Theme, themeUrl: string): string {
-        return `${themeUrl}` +
-            `?schema=${theme.schema}` +
-            `&colors.Primary=${theme.colors.primary.replace('#', '%23')}` +
-            `&colors.Secondary=${theme.colors.secondary.replace('#', '%23')}` +
-            `&colors.Surface=${theme.colors.surface.replace('#', '%23')}` +
-            `&colors.Error=${theme.colors.error.replace('#', '%23')}` +
-            `&colors.Success=${theme.colors.success.replace('#', '%23')}` +
-            `&colors.Warn=${theme.colors.warn.replace('#', '%23')}` +
-            `&colors.Info=${theme.colors.info.replace('#', '%23')}` +
-            `&colors.Grays=${theme.colors.grays.replace('#', '%23')}` +
-            `&typeface=${theme.typeface.family}` +
-            `&scale=${theme.scale}` +
-            `&roundness=${theme.roundness}` +
-            `&elevation=${theme.elevation}`;
+    private applyBodyClass(theme: AppTheme): void {
+        const classes = this.document.body.classList;
+
+        APP_THEMES.forEach(t => classes.remove(t.bodyClass));
+        classes.add(theme.bodyClass);
     }
 
-    getFonts() {
-        return this.http.get(this.fontsApiUrl +
-            '?key=' + environment.fontsApi +
-            '&sort=alpha');
+    private restore(): AppTheme {
+        const stored = localStorage.getItem(STORAGE_KEY);
+
+        return APP_THEMES.find(t => t.id === stored)
+            ?? APP_THEMES.find(t => t.id === DEFAULT_THEME_ID)!;
     }
 }

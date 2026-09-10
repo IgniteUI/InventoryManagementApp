@@ -1,0 +1,18 @@
+@use 'bundle' as *;
+@use 'igniteui-angular/theming' as *;
+
+@include app-theme(
+    $palette: palette(
+        $primary: #3f51b5,
+        $secondary: #3f51b5,
+        $surface: #3b3d47,
+        $error: #cf1a2b,
+        $success: #689f38,
+        $warn: #ff9800,
+        $info: #9208bc,
+        $gray: #fff
+    ),
+    $schema: $dark-indigo-schema,
+    $font-family: 'Nunito Sans',
+    $type-scale: $indigo-type-scale
+);

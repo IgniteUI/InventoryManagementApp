@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/docs/
 /tmp
 /out-tsc
 # Only exists if Bazel was run
@@ -45,3 +46,10 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+# IgniteUI AI
+/.agents
+/.claude
+/.codex
+.mcp.json
+AGENTS.MD

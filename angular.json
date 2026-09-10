@@ -15,26 +15,64 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular/build:application",
           "options": {
-            "outputPath": "docs",
+            "outputPath": {
+              "base": "docs",
+              "browser": ""
+            },
             "index": "src/index.html",
-            "main": "src/main.ts",
-            "polyfills": "src/polyfills.ts",
+            "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
               "src/assets"
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "src/themes/material-light.scss",
+                "bundleName": "theme-material-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/material-dark.scss",
+                "bundleName": "theme-material-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/fluent-light.scss",
+                "bundleName": "theme-fluent-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/fluent-dark.scss",
+                "bundleName": "theme-fluent-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/bootstrap-light.scss",
+                "bundleName": "theme-bootstrap-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/bootstrap-dark.scss",
+                "bundleName": "theme-bootstrap-dark",
+                "inject": false
+              },
+              {
+                "input": "src/themes/indigo-light.scss",
+                "bundleName": "theme-indigo-light",
+                "inject": false
+              },
+              {
+                "input": "src/themes/indigo-dark.scss",
+                "bundleName": "theme-indigo-dark",
+                "inject": false
+              }
             ],
-            "scripts": [
-              "./node_modules/hammerjs/hammer.min.js"
-            ],
-            "vendorChunk": true,
+            "scripts": [],
             "extractLicenses": false,
-            "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
             "namedChunks": true,
@@ -42,12 +80,10 @@
               "includePaths": [
                 "node_modules"
               ]
-            }
+            },
+            "browser": "src/main.ts"
           },
           "configurations": {
-            "es5": {
-              "tsConfig": "tsconfig-es5.app.json"
-            },
             "production": {
               "fileReplacements": [
                 {
@@ -60,8 +96,6 @@
               "sourceMap": false,
               "namedChunks": false,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -75,42 +109,35 @@
                 }
               ]
             }
-          },
-          "defaultConfiguration": ""
+          }
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "options": {
-            "browserTarget": "inventorymanagementapp:build"
+            "buildTarget": "inventorymanagementapp:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "inventorymanagementapp:build:production"
-            },
-            "es5": {
-              "browserTarget": "inventorymanagementapp:build:es5"
+              "buildTarget": "inventorymanagementapp:build:production"
             }
           }
         },
         "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "builder": "@angular/build:extract-i18n",
           "options": {
-            "browserTarget": "inventorymanagementapp:build"
+            "buildTarget": "inventorymanagementapp:build"
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:karma",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
+            "polyfills": [],
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": [
-              "./node_modules/hammerjs/hammer.min.js"
-            ],
+            "scripts": [],
             "assets": [
               "src/favicon.ico",
               "src/assets"
@@ -122,22 +149,48 @@
             }
           }
         },
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
           "options": {
-            "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "inventorymanagementapp:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "inventorymanagementapp:serve:production"
-            }
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
           }
         }
       }
     }
   },
   "cli": {
-    "analytics": false
+    "analytics": false,
+    "schematicCollections": [
+      "angular-eslint"
+    ]
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

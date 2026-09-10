@@ -1,0 +1,18 @@
+@use 'bundle' as *;
+@use 'igniteui-angular/theming' as *;
+
+@include app-theme(
+    $palette: palette(
+        $primary: #007bff,
+        $secondary: #6c757d,
+        $surface: #242939,
+        $error: #dc3545,
+        $success: #28a745,
+        $warn: #ffc107,
+        $info: #17a2b8,
+        $gray: #fff
+    ),
+    $schema: $dark-bootstrap-schema,
+    $font-family: -apple-system,
+    $type-scale: $bootstrap-type-scale
+);

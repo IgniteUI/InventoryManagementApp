@@ -1,12 +1,75 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { IgxIconComponent } from 'igniteui-angular/icon';
+import { IgxButtonDirective, IgxDividerComponent } from 'igniteui-angular/directives';
+import { IButtonGroupEventArgs, IgxButtonGroupComponent } from 'igniteui-angular/button-group';
+import {
+    IgxCarouselComponent,
+    IgxCarouselIndicatorDirective,
+    IgxSlideComponent
+} from 'igniteui-angular/carousel';
+import {
+    IgxCardComponent,
+    IgxCardHeaderComponent,
+    IgxCardHeaderSubtitleDirective,
+    IgxCardHeaderTitleDirective,
+    IgxCardMediaDirective
+} from 'igniteui-angular/card';
+import { IgxLinearProgressBarComponent } from 'igniteui-angular/progressbar';
+import {
+    IgxCategoryXAxisComponent,
+    IgxColumnSeriesComponent,
+    IgxDataChartComponent,
+    IgxItemLegendComponent,
+    IgxNumericXAxisComponent,
+    IgxNumericYAxisComponent,
+    IgxPieChartComponent,
+    IgxScatterSeriesComponent
+} from 'igniteui-angular-charts';
+import { ThemeService } from '../services/theme.service';
 
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        IgxIconComponent,
+        IgxDividerComponent,
+        IgxButtonDirective,
+        IgxButtonGroupComponent,
+        IgxCarouselComponent,
+        IgxSlideComponent,
+        IgxCarouselIndicatorDirective,
+        IgxCardComponent,
+        IgxCardMediaDirective,
+        IgxCardHeaderComponent,
+        IgxCardHeaderTitleDirective,
+        IgxCardHeaderSubtitleDirective,
+        IgxLinearProgressBarComponent,
+        IgxItemLegendComponent,
+        IgxPieChartComponent,
+        IgxDataChartComponent,
+        IgxCategoryXAxisComponent,
+        IgxNumericXAxisComponent,
+        IgxNumericYAxisComponent,
+        IgxColumnSeriesComponent,
+        IgxScatterSeriesComponent
+    ]
 })
 
 export class DashboardComponent {
+    private readonly themeService = inject(ThemeService);
+
+    /**
+     * Keys the charts in the template. A chart reads the colors the theme sets on
+     * its host (`--label-outer-color`, `--axis-label-text-color`, ...) while it is
+     * being built - the chart itself on `ngAfterViewInit`, each axis and series as
+     * it joins the chart - and never reads them again. Swapping the theme
+     * stylesheet therefore leaves a live chart on the previous palette, so re-key
+     * it and let Angular rebuild it against the stylesheet now in effect.
+     */
+    protected readonly chartThemeKey = computed(() => this.themeService.theme().id);
+
     private productPATH = './assets/products/';
 
     public tvData = [
@@ -109,7 +172,7 @@ export class DashboardComponent {
         { Year: 'Oct 4', approved: 490, canceled: 85 }
     ];
 
-    public selectOrdersByChannel(event): void {
+    public selectOrdersByChannel(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D
@@ -135,7 +198,7 @@ export class DashboardComponent {
         }
     }
 
-    public selectOrderStatus(event): void {
+    public selectOrderStatus(event: IButtonGroupEventArgs): void {
         switch (event.index) {
             case 0:
                 // 1D
